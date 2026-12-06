@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análisis Dimensional | Física Preuniversitaria Interactiva</title>
+
+  <!-- KaTeX para renderizado matemático LaTeX de alta precisión -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="if(window.renderMath) renderMath(document.body);"></script>
+
+  <style>
+
+  :root {
+    --bg-space: #040814;
+    --bg-navy: #071026;
+    --bg-surface: rgba(11, 20, 42, 0.85);
+    --bg-card: rgba(15, 26, 52, 0.78);
+    --bg-card-hover: rgba(22, 37, 74, 0.92);
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-accent: rgba(56, 189, 248, 0.35);
+
+    --text-main: #f8fafc;
+    --text-soft: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    /* Código de colores estricto para las 7 dimensiones fundamentales del SI */
+    --dim-L: #00E5FF;      /* Longitud - Cian eléctrico */
+    --dim-M: #FF5252;      /* Masa - Coral / Rojo brillante */
+    --dim-T: #FFD600;      /* Tiempo - Ámbar / Dorado */
+    --dim-I: #A78BFA;      /* Corriente eléctrica - Violeta */
+    --dim-Theta: #FF9100;  /* Temperatura - Naranja */
+    --dim-N: #00E676;      /* Cantidad de sustancia - Verde esmeralda */
+    --dim-J: #FF4081;      /* Intensidad luminosa - Magenta */
+    --dim-1: #94A3B8;      /* Adimensional */
+
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background-color: var(--bg-space);
+    color: var(--text-main);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 18% 15%, rgba(0, 229, 255, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 82% 20%, rgba(129, 140, 248, 0.10) 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(255, 82, 82, 0.06) 0%, transparent 50%),
+      linear-gradient(180deg, #040814 0%, #071026 100%);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Fondo sutil tipo retícula científica */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ================= BARRA SUPERIOR ================= */
+  header.deck-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 54px;
+    padding: 0 22px;
+    background: rgba(5, 10, 24, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .dim-legend-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(2, 6, 23, 0.55);
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.75rem;
+  }
+
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-ui {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-ui:hover {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .btn-ui.primary {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(99, 102, 241, 0.28));
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #e0f2fe;
+  }
+
+  .btn-ui.primary:hover {
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.34), rgba(99, 102, 241, 0.42));
+  }
+
+  .btn-ui:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Barra de progreso superior */
+  .progress-track {
+    position: relative;
+    z-index: 39;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    width: 100%;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 5.88%;
+    background: linear-gradient(90deg, var(--dim-L), var(--accent-2), var(--dim-T));
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ================= ESCENARIO PRINCIPAL ================= */
+  main.deck-stage {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 26px;
+  }
+
+  .slide-container {
+    display: none;
+    width: 100%;
+    max-width: 1240px;
+    min-height: calc(100vh - 142px);
+    background: rgba(8, 15, 34, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 18px;
+    padding: 22px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    flex-direction: column;
+    gap: 14px;
+    animation: slideFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide-container.active {
+    display: flex;
+  }
+
+  @keyframes slideFadeIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .slide-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 10px;
+  }
+
+  .slide-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slide-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--dim-L);
+  }
+
+  .slide-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    line-height: 1.15;
+  }
+
+  .slide-subtitle {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .slide-num-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Grids y tarjetas reutilizables */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 18px;
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    flex: 1;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+  }
+
+  .card:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
+  .card-accent {
+    border-color: rgba(56, 189, 248, 0.3);
+    background: linear-gradient(165deg, rgba(15, 28, 58, 0.88), rgba(9, 17, 38, 0.92));
+  }
+
+  .card-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+  }
+
+  .diagram-box {
+    background: radial-gradient(circle at 50% 45%, rgba(14, 30, 64, 0.9), rgba(4, 9, 22, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagram-caption {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Badges dimensionales codificados por color */
+  .dim-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: 1px solid currentColor;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .dim-L { color: var(--dim-L); background: rgba(0, 229, 255, 0.12); }
+  .dim-M { color: var(--dim-M); background: rgba(255, 82, 82, 0.12); }
+  .dim-T { color: var(--dim-T); background: rgba(255, 214, 0, 0.12); }
+  .dim-I { color: var(--dim-I); background: rgba(167, 139, 250, 0.12); }
+  .dim-Theta { color: var(--dim-Theta); background: rgba(255, 145, 0, 0.12); }
+  .dim-N { color: var(--dim-N); background: rgba(0, 230, 118, 0.12); }
+  .dim-J { color: var(--dim-J); background: rgba(255, 64, 129, 0.12); }
+  .dim-1 { color: var(--dim-1); background: rgba(148, 163, 184, 0.12); }
+
+  /* Cajas de ecuaciones y alertas didácticas */
+  .eq-box {
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-left: 4px solid var(--dim-L);
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 1.02rem;
+    color: #f8fafc;
+  }
+
+  .eq-box.ok { border-left-color: var(--ok); border-color: rgba(16, 185, 129, 0.35); background: rgba(6, 78, 59, 0.18); }
+  .eq-box.err { border-left-color: var(--err); border-color: rgba(239, 68, 68, 0.35); background: rgba(127, 29, 29, 0.18); }
+  .eq-box.warn { border-left-color: var(--warn); border-color: rgba(245, 158, 11, 0.35); background: rgba(120, 53, 15, 0.18); }
+
+  .callout {
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    color: #e2e8f0;
+  }
+
+  .callout.warn {
+    background: rgba(245, 158, 11, 0.10);
+    border-color: rgba(245, 158, 11, 0.32);
+    color: #fef3c7;
+  }
+
+  .callout.ok {
+    background: rgba(16, 185, 129, 0.10);
+    border-color: rgba(16, 185, 129, 0.32);
+    color: #d1fae5;
+  }
+
+  /* Botones de pestañas / selectores interactivos */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-soft);
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    background: rgba(56, 189, 248, 0.14);
+    color: #fff;
+  }
+
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--dim-L);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
+  }
+
+  /* Revelado progresivo de pasos */
+  .step-item {
+    opacity: 0.22;
+    filter: blur(1.5px);
+    transform: translateY(4px);
+    transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .step-item.revealed {
+    opacity: 1;
+    filter: none;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .step-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ================= PORTADA (SLIDE 1) ================= */
+  .cover-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 28px;
+    align-items: center;
+    flex: 1;
+  }
+
+  .cover-hero-title {
+    font-size: clamp(2.2rem, 4.2vw, 3.35rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, #ffffff 10%, #38bdf8 55%, #ffd600 95%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+
+  .cover-subtitle {
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    color: #cbd5e1;
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+
+  .cover-triad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .triad-pill {
+    background: rgba(15, 26, 52, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .triad-pill:hover { transform: translateY(-3px); }
+
+  /* ================= SI 7 CARDS (SLIDE 4) ================= */
+  .si-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+  }
+
+  .si-card {
+    background: rgba(15, 26, 52, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+  }
+
+  .si-card:hover, .si-card.selected {
+    transform: translateY(-4px);
+    background: rgba(22, 38, 76, 0.95);
+    border-color: var(--accent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .si-card.dimmed {
+    opacity: 0.32;
+    transform: scale(0.97);
+  }
+
+  .si-card.mechanics-highlight {
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+    border-width: 1.5px;
+  }
+
+  .si-symbol-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    border: 2px solid currentColor;
+  }
+
+  /* ================= TABLAS CIENTÍFICAS ================= */
+  table.sci-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  table.sci-table th {
+    background: rgba(56, 189, 248, 0.14);
+    color: #e0f2fe;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+    font-weight: 700;
+  }
+
+  table.sci-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--text-soft);
+  }
+
+  table.sci-table tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  /* ================= ERRORES FRECUENTES (SLIDE 14) ================= */
+  .misconception-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .misconception-card.fixed {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(6, 78, 59, 0.16);
+  }
+
+  /* ================= QUIZ (SLIDE 16) ================= */
+  .quiz-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .q-pill {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-soft);
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .q-pill.current { border-color: var(--dim-L); box-shadow: 0 0 10px rgba(0, 229, 255, 0.35); color: #fff; }
+  .q-pill.q-ok { background: rgba(16, 185, 129, 0.25); border-color: var(--ok); color: #a7f3d0; }
+  .q-pill.q-bad { background: rgba(239, 68, 68, 0.25); border-color: var(--err); color: #fecaca; }
+
+  .quiz-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .quiz-opt {
+    text-align: left;
+    background: rgba(15, 26, 52, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text-main);
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .quiz-opt:hover:not(:disabled) {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-opt.correct-pick {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: var(--ok);
+    color: #ecfdf5;
+  }
+
+  .quiz-opt.wrong-pick {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: var(--err);
+    color: #fef2f2;
+  }
+
+  .opt-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  /* ================= FOOTER NAVEGACIÓN ================= */
+  footer.deck-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    height: 54px;
+    padding: 0 24px;
+    background: rgba(5, 10, 24, 0.9);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slide-counter-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 72px;
+    text-align: center;
+  }
+
+  .kbd-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  /* ================= DRAWER ÍNDICE ================= */
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .drawer-backdrop.open { display: flex; }
+
+  .drawer-modal {
+    width: 100%;
+    max-width: 960px;
+    max-height: 86vh;
+    background: #091229;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+  }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+  }
+
+  .drawer-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(15, 26, 52, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .drawer-item:hover, .drawer-item.active {
+    border-color: var(--dim-L);
+    background: rgba(0, 229, 255, 0.12);
+  }
+
+  .drawer-num {
+    font-family: ui-monospace, monospace;
+    font-weight: 800;
+    font-size: 0.82rem;
+    color: var(--dim-L);
+    background: rgba(0, 229, 255, 0.12);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  /* Animaciones SVG científicas */
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 1; }
+  }
+  .svg-orbit-slow { transform-origin: 200px 170px; animation: orbitSpin 18s linear infinite; }
+  .svg-orbit-fast { transform-origin: 200px 170px; animation: orbitSpin 8s linear infinite; }
+  .svg-pulse { animation: pulseGlow 2.6s ease-in-out infinite; }
+
+  /* Responsive para proyectores y pantallas medianas/móviles */
+  @media (max-width: 1024px) {
+    .dim-legend-bar { display: none; }
+    .grid-2, .grid-2-eq, .cover-layout { grid-template-columns: 1fr; }
+    .si-grid { grid-template-columns: repeat(4, 1fr); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .quiz-options-grid { grid-template-columns: 1fr; }
+    .kbd-hint { display: none; }
+  }
+  @media (max-width: 640px) {
+    .si-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .slide-container { padding: 14px 16px; }
+  }
+
+  </style>
+</head>
+<body>
+  <header class="deck-header">
+    <div class="brand-area">
+      <span>⚛️ ANÁLISIS DIMENSIONAL</span>
+      <span class="brand-badge">Física · SI</span>
+    </div>
+
+    <div class="dim-legend-bar" title="Código cromático dimensional del SI">
+      <span class="legend-chip"><span class="legend-dot" style="color:var(--dim-L); background:var(--dim-L);"></span>\(L\) Longitud</span>
+      <span class="legend-chip"><span class="legend-dot" style="color:var(--dim-M); background:var(--dim-M);"></span>\(M\) Masa</span>
+      <span class="legend-chip"><span class="legend-dot" style="color:var(--dim-T); background:var(--dim-T);"></span>\(T\) Tiempo</span>
+      <span class="legend-chip"><span class="legend-dot" style="color:var(--dim-I); background:var(--dim-I);"></span>\(I\)</span>
+      <span class="legend-chip"><span class="legend-dot" style="color:var(--dim-Theta); background:var(--dim-Theta);"></span>\(\Theta\)</span>
+      <span class="legend-chip"><span class="legend-dot" style="color:var(--dim-N); background:var(--dim-N);"></span>\(N\)</span>
+      <span class="legend-chip"><span class="legend-dot" style="color:var(--dim-J); background:var(--dim-J);"></span>\(J\)</span>
+    </div>
+
+    <div class="header-controls">
+      <a href="ejercicios.html" class="btn-ui" style="text-decoration:none;">📝 Ejercicios</a>
+      <button class="btn-ui" onclick="openDrawer()">☰ Índice</button>
+      <button class="btn-ui" id="fs-btn" onclick="toggleFullScreen()">⛶ Proyector</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+
+  <main class="deck-stage">
+    
+    <section class="slide-container active" id="slide-1" data-slide="1">
+      
+      
+        <div class="cover-layout">
+          <div>
+            <div class="slide-kicker" style="margin-bottom: 10px;">
+              <span>UNIDAD 01 · FUNDAMENTOS DE LA FÍSICA</span>
+            </div>
+            <h1 class="cover-hero-title">ANÁLISIS DIMENSIONAL</h1>
+            <p class="cover-subtitle">
+              Comprendiendo las dimensiones de las magnitudes físicas para pensar con rigor antes de calcular.
+            </p>
+
+            <div class="cover-triad">
+              <div class="triad-pill" style="border-color: rgba(0,229,255,0.35);">
+                <div style="font-size:1.5rem; font-weight:900; color:var(--dim-L);">\(L\)</div>
+                <div style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">Longitud</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">Escala espacial (\(\text{m}\))</div>
+              </div>
+              <div class="triad-pill" style="border-color: rgba(255,82,82,0.35);">
+                <div style="font-size:1.5rem; font-weight:900; color:var(--dim-M);">\(M\)</div>
+                <div style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">Masa</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">Inercia y materia (\(\text{kg}\))</div>
+              </div>
+              <div class="triad-pill" style="border-color: rgba(255,214,0,0.35);">
+                <div style="font-size:1.5rem; font-weight:900; color:var(--dim-T);">\(T\)</div>
+                <div style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">Tiempo</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);">Evolución física (\(\text{s}\))</div>
+              </div>
+            </div>
+
+            <div class="callout" style="margin-bottom: 16px;">
+              <span>🎯</span>
+              <div>
+                <strong>Objetivo de la clase:</strong> Dominar el lenguaje dimensional del Sistema Internacional (SI) para verificar ecuaciones, hallar constantes físicas y deducir leyes de la naturaleza.
+              </div>
+            </div>
+
+            <div class="step-controls">
+              <button class="btn-ui primary" onclick="nextSlide()">Comenzar clase →</button>
+              <button class="btn-ui" onclick="openDrawer()">☰ Índice (17 diapositivas)</button>
+            </div>
+          </div>
+
+          <div class="diagram-box" style="min-height: 360px;">
+            <svg viewBox="0 0 400 340" width="100%" style="max-width:420px;" aria-label="Universo físico y magnitudes fundamentales L, M y T">
+              <defs>
+                <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff7ed"/>
+                  <stop offset="35%" stop-color="#ff9100"/>
+                  <stop offset="70%" stop-color="#ff5252" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#040814" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="planetGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#1e3a8a"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Retícula cósmica -->
+              <circle cx="200" cy="170" r="145" fill="none" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 6"/>
+              <circle cx="200" cy="170" r="105" fill="none" stroke="rgba(0,229,255,0.28)" stroke-width="1.5"/>
+              <circle cx="200" cy="170" r="62" fill="none" stroke="rgba(255,214,0,0.22)" stroke-dasharray="3 4"/>
+
+              <!-- Estrella central (Masa M) -->
+              <circle cx="200" cy="170" r="46" fill="url(#starGlow)" class="svg-pulse"/>
+              <circle cx="200" cy="170" r="22" fill="#FF5252" stroke="#ffd600" stroke-width="1.5"/>
+              <text x="200" y="175" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">M</text>
+
+              <!-- Radio orbital (Longitud L) -->
+              <line x1="200" y1="170" x2="305" y2="170" stroke="#00E5FF" stroke-width="2.2" stroke-dasharray="5 3"/>
+              <circle cx="200" cy="170" r="3" fill="#00E5FF"/>
+              <rect x="234" y="146" width="38" height="20" rx="5" fill="rgba(4,8,20,0.88)" stroke="#00E5FF"/>
+              <text x="253" y="160" text-anchor="middle" fill="#00E5FF" font-size="12" font-weight="800">r [L]</text>
+
+              <!-- Planeta en órbita (Animado) -->
+              <g class="svg-orbit-slow">
+                <circle cx="305" cy="170" r="13" fill="url(#planetGrad)" stroke="#00E5FF" stroke-width="1.5"/>
+                <text x="305" y="174" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">m</text>
+                <!-- Vector velocidad tangencial -->
+                <line x1="305" y1="156" x2="305" y2="122" stroke="#FFD600" stroke-width="2"/>
+                <polygon points="305,116 300,125 310,125" fill="#FFD600"/>
+                <text x="322" y="130" fill="#FFD600" font-size="11" font-weight="700">v [LT⁻¹]</text>
+              </g>
+
+              <!-- Reloj orbital (Tiempo T) -->
+              <g transform="translate(52, 46)">
+                <circle cx="0" cy="0" r="24" fill="rgba(10,18,40,0.9)" stroke="#FFD600" stroke-width="2"/>
+                <line x1="0" y1="0" x2="0" y2="-13" stroke="#FFD600" stroke-width="2" stroke-linecap="round"/>
+                <line x1="0" y1="0" x2="9" y2="6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                <text x="0" y="38" text-anchor="middle" fill="#FFD600" font-size="11" font-weight="800">Período [T]</text>
+              </g>
+
+              <!-- Ley de Kepler dimensional en el diagrama -->
+              <rect x="74" y="294" width="252" height="32" rx="8" fill="rgba(10,18,40,0.92)" stroke="rgba(56,189,248,0.4)"/>
+              <text x="200" y="314" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">
+                Universo físico: <tspan fill="#FF5252">M</tspan> · <tspan fill="#00E5FF">L</tspan> · <tspan fill="#FFD600">T</tspan> conectados
+              </text>
+            </svg>
+            <div class="diagram-caption">
+              Desde el movimiento planetario hasta una caída cotidiana, todo fenómeno mecánico se describe combinando <strong>Longitud (\(L\))</strong>, <strong>Masa (\(M\))</strong> y <strong>Tiempo (\(T\))</strong>.
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-2" data-slide="2">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Motivación e intuición física</span>
+            <h2 class="slide-title">¿Por qué estudiamos el Análisis Dimensional?</h2>
+            <div class="slide-subtitle">Las dimensiones actúan como un detector de errores: permiten comprobar si una ecuación tiene sentido físico.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 02 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-title">🔍 Elige una situación física para verificar</div>
+            <div class="tab-bar" id="s2-tabs">
+              <button class="tab-btn active" onclick="selectS2Scenario(0)">🚗 Automóvil</button>
+              <button class="tab-btn" onclick="selectS2Scenario(1)">🍎 Caída libre</button>
+              <button class="tab-btn" onclick="selectS2Scenario(2)">📏 Distancia</button>
+              <button class="tab-btn" onclick="selectS2Scenario(3)">⏱️ Velocidad</button>
+            </div>
+
+            <div id="s2-info" style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+              <!-- Contenido dinámico inicial (Automóvil) -->
+              <p class="card-text">Un automóvil viaja a rapidez constante \(v\) durante un tiempo \(t\). ¿Cuál fórmula calcula correctamente la distancia \(d\)?</p>
+              <div class="step-controls">
+                <button class="btn-ui primary" onclick="testS2Equation(true)">Probar \(d = v \cdot t\)</button>
+                <button class="btn-ui" onclick="testS2Equation(false)">Probar \(d = \frac{v}{t}\)</button>
+              </div>
+              <div class="eq-box ok" id="s2-verdict">
+                <strong>Coherente:</strong> \([v \cdot t] = (LT^{-1})(T) = L \implies\) ¡Resultado en metros!
+              </div>
+            </div>
+
+            <div class="callout" style="margin-top:auto;">
+              <span>💡</span>
+              <div>
+                <strong>Idea clave:</strong> Antes de sustituir números en una fórmula, el análisis dimensional garantiza que no estemos confundiendo metros con segundos ni calculando una aceleración cuando buscamos una distancia.
+              </div>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <svg id="s2-svg" viewBox="0 0 420 290" width="100%" style="max-width:440px;">
+              <!-- Escenario dinámico renderizado por JS -->
+            </svg>
+            <div class="diagram-caption" id="s2-caption">
+              Simulador dimensional: observa si la expresión propuesta produce la magnitud física esperada.
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-3" data-slide="3">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Concepto base</span>
+            <h2 class="slide-title">Magnitudes Físicas</h2>
+            <div class="slide-subtitle">Una magnitud física es toda propiedad de un cuerpo o fenómeno que puede medirse y expresarse con un valor numérico y una unidad.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 03 / 17</span>
+        </div>
+        
+      
+        <div style="display:flex; flex-direction:column; gap:14px; flex:1;">
+          <!-- Anatomía de una medición -->
+          <div class="card card-accent" style="padding:14px 18px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+              <div>
+                <div class="card-title">🔬 Anatomía de una medición física</div>
+                <p class="card-text" style="margin-top:4px;">Haz clic en cada componente para diferenciar <strong>magnitud</strong>, <strong>valor</strong>, <strong>unidad</strong> y <strong>dimensión</strong>:</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(2,6,23,0.75); padding:10px 16px; border-radius:12px; border:1px solid rgba(56,189,248,0.28);">
+                <button class="tab-btn active" onclick="inspectS3Part('mag', this)">\(d\)</button>
+                <span style="font-weight:800; color:var(--text-muted);">=</span>
+                <button class="tab-btn" onclick="inspectS3Part('val', this)">\(120\)</button>
+                <button class="tab-btn" onclick="inspectS3Part('unit', this)">\(\text{m}\)</button>
+                <span style="color:var(--text-muted);">→</span>
+                <button class="tab-btn" onclick="inspectS3Part('dim', this)" style="border-color:var(--dim-L); color:var(--dim-L);">\([d] = L\)</button>
+              </div>
+            </div>
+            <div class="callout" id="s3-part-explain" style="margin-top:4px;">
+              <span>📌</span>
+              <div><strong>Magnitud física (\(d\)):</strong> Es la propiedad observable que medimos (en este caso, la distancia recorrida). Sin unidad, un número solo no comunica qué se midió.</div>
+            </div>
+          </div>
+
+          <!-- Diferenciación Fundamentales vs Derivadas -->
+          <div class="grid-2-eq">
+            <div class="card" style="border-color: rgba(0,229,255,0.32);">
+              <div class="card-title" style="color:var(--dim-L);">🧱 Magnitudes Fundamentales</div>
+              <p class="card-text">Son magnitudes <strong>independientes</strong> que se eligen como base del sistema y no se definen a partir de otras.</p>
+              <div class="grid-3" style="margin-top:4px;">
+                <div class="triad-pill">
+                  <div style="font-size:1.3rem;">📏</div>
+                  <div style="font-weight:700; font-size:0.84rem; color:var(--dim-L);">Longitud (\(L\))</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Regla / cinta (\(\text{m}\))</div>
+                </div>
+                <div class="triad-pill">
+                  <div style="font-size:1.3rem;">⚖️</div>
+                  <div style="font-weight:700; font-size:0.84rem; color:var(--dim-M);">Masa (\(M\))</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Balanza (\(\text{kg}\))</div>
+                </div>
+                <div class="triad-pill">
+                  <div style="font-size:1.3rem;">⏱️</div>
+                  <div style="font-weight:700; font-size:0.84rem; color:var(--dim-T);">Tiempo (\(T\))</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Cronómetro (\(\text{s}\))</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="border-color: rgba(129,140,248,0.35);">
+              <div class="card-title" style="color:var(--accent-2);">⚙️ Magnitudes Derivadas</div>
+              <p class="card-text">Se obtienen <strong>combinando matemáticamente</strong> magnitudes fundamentales mediante multiplicación o división.</p>
+              <div class="grid-3" style="margin-top:4px;">
+                <div class="triad-pill">
+                  <div style="font-size:1.3rem;">🏎️</div>
+                  <div style="font-weight:700; font-size:0.84rem; color:#e2e8f0;">Velocidad</div>
+                  <div style="font-size:0.76rem; color:var(--dim-L);">\(v = \frac{d}{t} \;\; [LT^{-1}]\)</div>
+                </div>
+                <div class="triad-pill">
+                  <div style="font-size:1.3rem;">🏋️</div>
+                  <div style="font-weight:700; font-size:0.84rem; color:#e2e8f0;">Fuerza</div>
+                  <div style="font-size:0.76rem; color:var(--dim-M);">\(F = ma \;\; [MLT^{-2}]\)</div>
+                </div>
+                <div class="triad-pill">
+                  <div style="font-size:1.3rem;">🧊</div>
+                  <div style="font-weight:700; font-size:0.84rem; color:#e2e8f0;">Densidad</div>
+                  <div style="font-size:0.76rem; color:var(--dim-T);">\(\rho = \frac{m}{V} \;\; [ML^{-3}]\)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-4" data-slide="4">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Sistema Internacional de Unidades</span>
+            <h2 class="slide-title">Magnitudes Fundamentales del SI</h2>
+            <div class="slide-subtitle">Siete pilares independientes con los cuales se construyen todas las magnitudes físicas.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 04 / 17</span>
+        </div>
+        
+      
+        <div style="display:flex; flex-direction:column; gap:14px; flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div class="tab-bar">
+              <button class="tab-btn active" id="s4-btn-all" onclick="setS4Filter('all')">Ver las 7 del SI</button>
+              <button class="tab-btn" id="s4-btn-mech" onclick="setS4Filter('mech')">⚙️ Destacar Mecánica (\(M, L, T\))</button>
+            </div>
+            <div style="font-size:0.82rem; color:var(--text-muted);">Haz clic en cualquier magnitud para explorar su ejemplo físico</div>
+          </div>
+
+          <div class="si-grid" id="s4-grid">
+            <div class="si-card selected" data-mech="1" onclick="selectSI(0, this)" style="border-color:rgba(0,229,255,0.45);">
+              <div class="si-symbol-circle" style="color:var(--dim-L); background:rgba(0,229,255,0.1);">\(L\)</div>
+              <div style="font-weight:700; font-size:0.85rem;">Longitud</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">metro (\(\text{m}\))</div>
+            </div>
+            <div class="si-card" data-mech="1" onclick="selectSI(1, this)" style="border-color:rgba(255,82,82,0.45);">
+              <div class="si-symbol-circle" style="color:var(--dim-M); background:rgba(255,82,82,0.1);">\(M\)</div>
+              <div style="font-weight:700; font-size:0.85rem;">Masa</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">kilogramo (\(\text{kg}\))</div>
+            </div>
+            <div class="si-card" data-mech="1" onclick="selectSI(2, this)" style="border-color:rgba(255,214,0,0.45);">
+              <div class="si-symbol-circle" style="color:var(--dim-T); background:rgba(255,214,0,0.1);">\(T\)</div>
+              <div style="font-weight:700; font-size:0.85rem;">Tiempo</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">segundo (\(\text{s}\))</div>
+            </div>
+            <div class="si-card" data-mech="0" onclick="selectSI(3, this)" style="border-color:rgba(167,139,250,0.38);">
+              <div class="si-symbol-circle" style="color:var(--dim-I); background:rgba(167,139,250,0.1);">\(I\)</div>
+              <div style="font-weight:700; font-size:0.85rem;">Corriente eléc.</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">amperio (\(\text{A}\))</div>
+            </div>
+            <div class="si-card" data-mech="0" onclick="selectSI(4, this)" style="border-color:rgba(255,145,0,0.38);">
+              <div class="si-symbol-circle" style="color:var(--dim-Theta); background:rgba(255,145,0,0.1);">\(\Theta\)</div>
+              <div style="font-weight:700; font-size:0.85rem;">Temperatura</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">kelvin (\(\text{K}\))</div>
+            </div>
+            <div class="si-card" data-mech="0" onclick="selectSI(5, this)" style="border-color:rgba(0,230,118,0.38);">
+              <div class="si-symbol-circle" style="color:var(--dim-N); background:rgba(0,230,118,0.1);">\(N\)</div>
+              <div style="font-weight:700; font-size:0.85rem;">Cant. sustancia</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">mol (\(\text{mol}\))</div>
+            </div>
+            <div class="si-card" data-mech="0" onclick="selectSI(6, this)" style="border-color:rgba(255,64,129,0.38);">
+              <div class="si-symbol-circle" style="color:var(--dim-J); background:rgba(255,64,129,0.1);">\(J\)</div>
+              <div style="font-weight:700; font-size:0.85rem;">Int. luminosa</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">candela (\(\text{cd}\))</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="flex:0 1 auto;">
+            <div class="card card-accent" id="s4-detail">
+              <div class="card-title" style="color:var(--dim-L);">📏 Longitud — Dimensión \(L\) · Unidad SI: metro (\(\text{m}\))</div>
+              <p class="card-text">Mide la distancia entre dos puntos en el espacio. Ejemplos: la altura de una persona (\(1{,}75\,\text{m}\)) o el radio de la Tierra (\(6{,}37\times 10^6\,\text{m}\)).</p>
+            </div>
+            <div class="callout ok" style="align-items:center;">
+              <span style="font-size:1.5rem;">⚙️</span>
+              <div>
+                <strong>Enfoque en Mecánica:</strong> En cinemática, dinámica, trabajo y energía trabajamos casi exclusivamente con tres dimensiones fundamentales: <span class="dim-badge dim-M">\(M\)</span> <span class="dim-badge dim-L">\(L\)</span> <span class="dim-badge dim-T">\(T\)</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-5" data-slide="5">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Construcción dimensional paso a paso</span>
+            <h2 class="slide-title">Magnitudes Derivadas</h2>
+            <div class="slide-subtitle">Nacen al relacionar magnitudes fundamentales mediante leyes y definiciones físicas.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 05 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-title">🧩 Selecciona una magnitud derivada</div>
+            <div class="tab-bar" id="s5-tabs">
+              <button class="tab-btn active" onclick="selectS5Derived('v', this)">Velocidad</button>
+              <button class="tab-btn" onclick="selectS5Derived('a', this)">Aceleración</button>
+              <button class="tab-btn" onclick="selectS5Derived('F', this)">Fuerza</button>
+              <button class="tab-btn" onclick="selectS5Derived('W', this)">Trabajo</button>
+              <button class="tab-btn" onclick="selectS5Derived('rho', this)">Densidad</button>
+            </div>
+
+            <div id="s5-derivation" style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+              <!-- Se actualiza dinámicamente -->
+            </div>
+
+            <div class="step-controls" style="margin-top:auto;">
+              <button class="btn-ui primary" onclick="nextS5Step()">Revelar siguiente paso →</button>
+              <button class="btn-ui" onclick="resetS5Steps()">↺ Reiniciar pasos</button>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <svg id="s5-svg" viewBox="0 0 420 295" width="100%" style="max-width:440px;">
+              <!-- Árbol visual dinámico de construcción dimensional -->
+            </svg>
+            <div class="diagram-caption" id="s5-caption">
+              Construcción modular: cada bloque de dimensión fundamental aporta su exponente a la magnitud derivada.
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-6" data-slide="6">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Representación mediante potencias</span>
+            <h2 class="slide-title">Ecuación Dimensional</h2>
+            <div class="slide-subtitle">Expresa una magnitud física en función de potencias de las dimensiones fundamentales.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 06 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-title">📐 Forma general en Mecánica</div>
+            <p class="card-text">Para cualquier magnitud mecánica \(X\), su ecuación dimensional tiene la estructura:</p>
+            <div class="eq-box">
+              \[
+                [X] = {\color{#FF5252}M}^a \, {\color{#00E5FF}L}^b \, {\color{#FFD600}T}^c
+              \]
+            </div>
+            <p class="card-text">Los exponentes \(a, b, c\) indican cuántas veces interviene cada dimensión fundamental. Veamos la <strong>Fuerza (\(F = ma\))</strong>:</p>
+
+            <div id="s6-steps" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="eq-box step-item revealed" id="s6-step-1">
+                <strong>Paso 1:</strong> Partimos de la segunda ley de Newton: \(F = m \cdot a\)
+              </div>
+              <div class="eq-box step-item" id="s6-step-2">
+                <strong>Paso 2:</strong> Sustituimos \([m] = {\color{#FF5252}M}\) y \([a] = {\color{#00E5FF}L}{\color{#FFD600}T}^{-2}\): \([F] = {\color{#FF5252}M}({\color{#00E5FF}L}{\color{#FFD600}T}^{-2})\)
+              </div>
+              <div class="eq-box ok step-item" id="s6-step-3">
+                <strong>Resultado:</strong> \(\boxed{[F] = {\color{#FF5252}M}^1{\color{#00E5FF}L}^1{\color{#FFD600}T}^{-2} = MLT^{-2}}\)
+              </div>
+            </div>
+
+            <div class="step-controls" style="margin-top:auto;">
+              <button class="btn-ui primary" onclick="advanceS6()">▶ Siguiente paso</button>
+              <button class="btn-ui" onclick="playS6Auto()">⚡ Animar secuencia</button>
+              <button class="btn-ui" onclick="resetS6()">↺ Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <svg id="s6-svg" viewBox="0 0 400 295" width="100%" style="max-width:420px;">
+              <!-- Medidor animado de exponentes a, b, c -->
+            </svg>
+            <div class="diagram-caption">
+              Nota: Un exponente negativo (\(T^{-2}\)) significa que la dimensión está dividiendo en la fórmula original (\(1/s^2\)).
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-7" data-slide="7">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Regla de oro de las ecuaciones físicas</span>
+            <h2 class="slide-title">Principio de Homogeneidad Dimensional</h2>
+            <div class="slide-subtitle">En toda ecuación física correcta, todos los términos que se suman o restan deben tener exactamente las mismas dimensiones.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 07 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="tab-bar">
+              <button class="tab-btn active" id="s7-btn-ok" onclick="setS7Mode('ok')">✅ Ecuación correcta</button>
+              <button class="tab-btn" id="s7-btn-bad" onclick="setS7Mode('bad')">❌ Ecuación incorrecta</button>
+            </div>
+
+            <div id="s7-content" style="display:flex; flex-direction:column; gap:9px; margin-top:4px;">
+              <!-- Renderizado inicial y dinámico -->
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <svg id="s7-svg" viewBox="0 0 420 295" width="100%" style="max-width:440px;">
+              <!-- Balanza dimensional interactiva -->
+            </svg>
+            <div class="diagram-caption" id="s7-caption">
+              Si los platillos de la balanza dimensional coinciden, la suma física es válida; si difieren, la ecuación es imposible.
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-8" data-slide="8">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Reglas operatorias esenciales</span>
+            <h2 class="slide-title">Propiedades del Análisis Dimensional</h2>
+            <div class="slide-subtitle">Cinco propiedades que permiten simplificar y evaluar cualquier expresión física.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 08 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-title">📋 Selecciona una propiedad</div>
+            <div style="display:flex; flex-direction:column; gap:8px;" id="s8-list">
+              <button class="tab-btn active" style="text-align:left;" onclick="selectS8Prop(0, this)">
+                1. Suma y resta homogénea: \([A \pm B] = [A] = [B]\)
+              </button>
+              <button class="tab-btn" style="text-align:left;" onclick="selectS8Prop(1, this)">
+                2. Argumentos de funciones (\(\sin, \cos, \exp, \ln\)) son adimensionales
+              </button>
+              <button class="tab-btn" style="text-align:left;" onclick="selectS8Prop(2, this)">
+                3. Números puros y constantes numéricas no tienen dimensiones
+              </button>
+              <button class="tab-btn" style="text-align:left;" onclick="selectS8Prop(3, this)">
+                4. Los exponentes de las potencias son adimensionales
+              </button>
+              <button class="tab-btn" style="text-align:left;" onclick="selectS8Prop(4, this)">
+                5. Permiten verificar la coherencia de las relaciones físicas
+              </button>
+            </div>
+          </div>
+
+          <div class="card" id="s8-detail-card" style="justify-content:space-between; border-color: rgba(56,189,248,0.3);">
+            <!-- Panel visual y ejemplo de la propiedad seleccionada -->
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-9" data-slide="9">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Constantes con dimensión vs. adimensionales</span>
+            <h2 class="slide-title">Dimensiones de Constantes Físicas</h2>
+            <div class="slide-subtitle">No todas las constantes son números puros: muchas poseen dimensiones necesarias para equilibrar las leyes físicas.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 09 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="tab-bar">
+              <button class="tab-btn active" id="s9-tab-g" onclick="selectS9Const('G')">🌌 Gravitación Universal (\(G\))</button>
+              <button class="tab-btn" id="s9-tab-k" onclick="selectS9Const('k')">🌀 Ley de Hooke (\(k\))</button>
+            </div>
+
+            <div id="s9-derivation" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+              <!-- Actualizado por JS -->
+            </div>
+
+            <div class="callout warn" style="margin-top:auto;">
+              <span>💡</span>
+              <div>
+                <strong>¿Por qué no todas son adimensionales?</strong> Una constante matemática (\(\pi\), \(2\)) compara cantidades de igual naturaleza; una <strong>constante física</strong> (\(G\), \(k\)) conecta magnitudes de distinta naturaleza (masa y distancia con fuerza), por lo que requiere unidades propias.
+              </div>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <svg id="s9-svg" viewBox="0 0 420 295" width="100%" style="max-width:440px;">
+              <!-- Diagrama dinámico de Gravitación o Resorte de Hooke -->
+            </svg>
+            <div class="diagram-caption" id="s9-caption">
+              Interacción gravitacional entre dos masas \(m_1\) y \(m_2\) separadas por una distancia \(r\).
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-10" data-slide="10">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">¿Para qué sirve en la práctica?</span>
+            <h2 class="slide-title">Aplicaciones del Análisis Dimensional</h2>
+            <div class="slide-subtitle">Cinco usos fundamentales en la resolución de problemas científicos e ingenieriles.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 10 / 17</span>
+        </div>
+        
+      
+        <div style="display:flex; flex-direction:column; gap:12px; flex:1;">
+          <div class="grid-3" style="grid-template-columns: repeat(5, 1fr); gap:10px;" id="s10-cards">
+            <button class="si-card selected" onclick="selectS10App(0, this)">
+              <div style="font-size:1.5rem;">✅</div>
+              <div style="font-weight:700; font-size:0.82rem;">1. Verificar coherencia</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Validar ecuaciones</div>
+            </button>
+            <button class="si-card" onclick="selectS10App(1, this)">
+              <div style="font-size:1.5rem;">🧪</div>
+              <div style="font-weight:700; font-size:0.82rem;">2. Hallar constantes</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Dimensiones de \(G, k, C\)</div>
+            </button>
+            <button class="si-card" onclick="selectS10App(2, this)">
+              <div style="font-size:1.5rem;">🔗</div>
+              <div style="font-weight:700; font-size:0.82rem;">3. Deducir leyes</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Método de Rayleigh</div>
+            </button>
+            <button class="si-card" onclick="selectS10App(3, this)">
+              <div style="font-size:1.5rem;">🔄</div>
+              <div style="font-weight:700; font-size:0.82rem;">4. Convertir unidades</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Equivalencias en el SI</div>
+            </button>
+            <button class="si-card" onclick="selectS10App(4, this)">
+              <div style="font-size:1.5rem;">🚨</div>
+              <div style="font-weight:700; font-size:0.82rem;">5. Detectar errores</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">Despejes defectuosos</div>
+            </button>
+          </div>
+
+          <div class="card card-accent" id="s10-detail" style="flex:1; justify-content:center;">
+            <!-- Detalle interactivo de la aplicación seleccionada -->
+          </div>
+
+          <div class="callout warn">
+            <span>⚠️</span>
+            <div>
+              <strong>Alcance real:</strong> El análisis dimensional es una brújula poderosa, pero <strong>no permite por sí solo</strong> hallar los coeficientes numéricos de las constantes adimensionales ni demostrar de forma absoluta que una ecuación sea físicamente verdadera.
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-11" data-slide="11">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Deducción de relaciones funcionales</span>
+            <h2 class="slide-title">Método de Rayleigh</h2>
+            <div class="slide-subtitle">Cómo descubrir la estructura matemática de un fenómeno físico a partir de sus variables relevantes.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 11 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-title">🕰️ Ejemplo clásico: El péndulo simple</div>
+            <p class="card-text">Experimentalmente, el período \(T_p\) depende de la longitud \(l\) y la gravedad \(g\). Proponemos:</p>
+            <div class="eq-box">
+              \[
+                T_p = k \, l^a \, g^b \qquad ([k] = 1)
+              \]
+            </div>
+
+            <div id="s11-steps" style="display:flex; flex-direction:column; gap:7px; font-size:0.88rem;">
+              <div class="eq-box step-item revealed" id="s11-s1">
+                <strong>1. Sustituir dimensiones:</strong> \({\color{#FFD600}T} = {\color{#00E5FF}L}^a ({\color{#00E5FF}L}{\color{#FFD600}T}^{-2})^b = {\color{#00E5FF}L}^{a+b}{\color{#FFD600}T}^{-2b}\)
+              </div>
+              <div class="eq-box step-item" id="s11-s2">
+                <strong>2. Igualar exponentes:</strong> \(\begin{cases} a + b = 0 & (\text{para } L) \\ -2b = 1 & (\text{para } T) \end{cases}\)
+              </div>
+              <div class="eq-box step-item" id="s11-s3">
+                <strong>3. Resolver sistema:</strong> \(b = -\frac{1}{2} \implies a = \frac{1}{2}\)
+              </div>
+              <div class="eq-box ok step-item" id="s11-s4">
+                <strong>4. Ley deducida:</strong> \(\boxed{T_p = k\sqrt{\frac{l}{g}}}\) &nbsp;(la teoría física da \(k = 2\pi\))
+              </div>
+            </div>
+
+            <div class="step-controls" style="margin-top:auto;">
+              <button class="btn-ui primary" onclick="advanceS11()">▶ Siguiente paso</button>
+              <button class="btn-ui" onclick="resetS11()">↺ Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="diagram-box" style="justify-content:space-between;">
+            <svg id="s11-svg" viewBox="0 0 380 235" width="100%" style="max-width:400px;">
+              <!-- Péndulo animado en tiempo real -->
+              <line x1="80" y1="20" x2="300" y2="20" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="190" cy="20" r="4" fill="#38bdf8"/>
+              <g id="s11-pendulum-arm">
+                <line id="s11-rod" x1="190" y1="20" x2="190" y2="155" stroke="#00E5FF" stroke-width="2.5"/>
+                <circle id="s11-bob" cx="190" cy="155" r="15" fill="#FF5252" stroke="#ffd600" stroke-width="2"/>
+                <text id="s11-bob-txt" x="190" y="159" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">m</text>
+              </g>
+              <!-- Vector gravedad g -->
+              <line x1="320" y1="70" x2="320" y2="130" stroke="#FFD600" stroke-width="2.5"/>
+              <polygon points="320,138 315,128 325,128" fill="#FFD600"/>
+              <text x="334" y="106" fill="#FFD600" font-size="12" font-weight="800">g</text>
+            </svg>
+
+            <div style="width:100%; background:rgba(2,6,23,0.75); border:1px solid rgba(56,189,248,0.24); border-radius:10px; padding:10px 14px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+                <span>Longitud del péndulo \(l\): <strong id="s11-len-val" style="color:var(--dim-L);">1.0 m</strong></span>
+                <span>Período \(T_p = 2\pi\sqrt{l/g}\): <strong id="s11-t-val" style="color:var(--dim-T);">2.01 s</strong></span>
+              </div>
+              <input type="range" id="s11-slider" min="0.4" max="3.6" step="0.1" value="1.0" oninput="updatePendulumLength(this.value)" style="width:100%; accent-color:#00E5FF; cursor:pointer;">
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-12" data-slide="12">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Pensamiento crítico en Física</span>
+            <h2 class="slide-title">Limitaciones del Análisis Dimensional</h2>
+            <div class="slide-subtitle">Reconocer qué NO puede hacer el análisis dimensional evita errores de interpretación.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 12 / 17</span>
+        </div>
+        
+      
+        <div style="display:flex; flex-direction:column; gap:14px; flex:1;">
+          <div class="grid-2-eq" style="flex:1;">
+            <div class="card" style="border-color: rgba(245,158,11,0.35);">
+              <div class="card-title" style="color:var(--warn);">1️⃣ No determina constantes adimensionales</div>
+              <p class="card-text">El método deduce la forma \(E_c = k\,m v^2\), pero <strong>no puede saber</strong> que \(k = \frac{1}{2}\).</p>
+              <div class="eq-box warn">
+                \([mv^2] = [\frac{1}{2}mv^2] = [2\pi mv^2] = ML^2T^{-2}\)
+              </div>
+            </div>
+
+            <div class="card" style="border-color: rgba(245,158,11,0.35);">
+              <div class="card-title" style="color:var(--warn);">2️⃣ No garantiza que la relación sea única</div>
+              <p class="card-text">Varias combinaciones físicas distintas pueden compartir exactamente la misma dimensión.</p>
+              <div class="eq-box warn">
+                \([v_0 t] = L \quad \text{y} \quad [v_0 t + \frac{1}{2}at^2] = L\)
+              </div>
+            </div>
+
+            <div class="card" style="border-color: rgba(239,68,68,0.35);">
+              <div class="card-title" style="color:#fca5a5;">3️⃣ Homogénea \(\neq\) Físicamente correcta</div>
+              <p class="card-text">Una ecuación puede cuadrar perfectamente en dimensiones y aun así ser falsa por un error físico o numérico.</p>
+              <div class="eq-box err">
+                \(E_c = 5\,m v^2 \;\; \text{es homogénea, pero ¡incorrecta!}\)
+              </div>
+            </div>
+
+            <div class="card" style="border-color: rgba(167,139,250,0.35);">
+              <div class="card-title" style="color:var(--dim-I);">4️⃣ Invisible ante funciones adimensionales</div>
+              <p class="card-text">No detecta factores como \(\sin\theta\), \(\cos(\omega t)\) o \(e^{-t/\tau}\), porque todos tienen dimensión \(1\).</p>
+              <div class="eq-box">
+                \(x = A\sin(\omega t) \;\implies\; [\sin(\omega t)] = 1\)
+              </div>
+            </div>
+          </div>
+
+          <div class="callout">
+            <span>🧭</span>
+            <div>
+              <strong>Conclusión metodológica:</strong> El análisis dimensional es una condición <em>necesaria</em>, pero no <em>suficiente</em>, para validar una ley física. Siempre se complementa con la teoría y el experimento.
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-13" data-slide="13">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Práctica guiada con dificultad progresiva</span>
+            <h2 class="slide-title">Ejemplos Resueltos</h2>
+            <div class="slide-subtitle">Resuelve paso a paso verificando cada transformación dimensional.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 13 / 17</span>
+        </div>
+        
+      
+        <div style="display:flex; flex-direction:column; gap:14px; flex:1;">
+          <div class="tab-bar" id="s13-tabs">
+            <button class="tab-btn active" onclick="selectS13Ex(0, this)">Ejercicio 1 · Energía cinética (Básico)</button>
+            <button class="tab-btn" onclick="selectS13Ex(1, this)">Ejercicio 2 · Homogeneidad (Intermedio)</button>
+            <button class="tab-btn" onclick="selectS13Ex(2, this)">Ejercicio 3 · Constante viscosa \(C\) (Avanzado)</button>
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card card-accent" id="s13-problem-card">
+              <!-- Enunciado y pasos progresivos -->
+            </div>
+
+            <div class="card" id="s13-summary-card" style="justify-content:space-between;">
+              <!-- Resumen conceptual y clave del ejercicio -->
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-14" data-slide="14">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Prevención de fallos típicos en exámenes</span>
+            <h2 class="slide-title">Errores Frecuentes</h2>
+            <div class="slide-subtitle">Haz clic en cada error común para revelar su diagnóstico y la forma correcta de razonar.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 14 / 17</span>
+        </div>
+        
+      
+        <div style="display:flex; flex-direction:column; gap:12px; flex:1;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span style="font-size:0.86rem; color:var(--text-muted);">Haz clic sobre una tarjeta para alternar entre el <strong>Error común</strong> y la <strong>Corrección</strong>.</span>
+            <div class="step-controls">
+              <button class="btn-ui primary" onclick="toggleAllErrors(true)">👁️ Ver todas las correcciones</button>
+              <button class="btn-ui" onclick="toggleAllErrors(false)">↺ Ocultar correcciones</button>
+            </div>
+          </div>
+
+          <div class="grid-3" id="s14-grid" style="flex:1;">
+            <!-- 6 tarjetas generadas por JS o aquí directamente -->
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-15" data-slide="15">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Síntesis integradora de la unidad</span>
+            <h2 class="slide-title">Mapa Conceptual y Resumen</h2>
+            <div class="slide-subtitle">Haz clic en cualquier nodo de la ruta conceptual para repasar la idea clave o navegar a su diapositiva.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 15 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent" style="justify-content:space-between;">
+            <div class="card-title">🗺️ Ruta Conceptual Interactiva</div>
+            <svg viewBox="0 0 460 220" width="100%" style="background:rgba(2,6,23,0.55); border-radius:12px; border:1px solid rgba(56,189,248,0.2);">
+              <!-- Conectores -->
+              <g stroke="#38bdf8" stroke-width="2" fill="none" opacity="0.65">
+                <line x1="82" y1="45" x2="178" y2="45"/>
+                <line x1="258" y1="45" x2="352" y2="45"/>
+                <line x1="395" y1="68" x2="395" y2="112"/>
+                <line x1="352" y1="135" x2="258" y2="135"/>
+                <line x1="178" y1="135" x2="82" y2="135"/>
+                <line x1="82" y1="158" x2="178" y2="188"/>
+                <line x1="258" y1="188" x2="352" y2="188"/>
+              </g>
+              <!-- Nodos clicables -->
+              <g style="cursor:pointer;" onclick="selectConceptNode(0)">
+                <rect x="14" y="22" width="112" height="44" rx="8" fill="#0f1e40" stroke="#00E5FF" stroke-width="1.8"/>
+                <text x="70" y="42" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">1. Magnitudes</text>
+                <text x="70" y="56" text-anchor="middle" fill="#00E5FF" font-size="9.5">Físicas</text>
+              </g>
+              <g style="cursor:pointer;" onclick="selectConceptNode(1)">
+                <rect x="158" y="22" width="124" height="44" rx="8" fill="#0f1e40" stroke="#FF5252" stroke-width="1.8"/>
+                <text x="220" y="42" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">2. Fundamentales</text>
+                <text x="220" y="56" text-anchor="middle" fill="#FF5252" font-size="9.5">y Derivadas</text>
+              </g>
+              <g style="cursor:pointer;" onclick="selectConceptNode(2)">
+                <rect x="330" y="22" width="116" height="44" rx="8" fill="#0f1e40" stroke="#FFD600" stroke-width="1.8"/>
+                <text x="388" y="42" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">3. Dimensiones</text>
+                <text x="388" y="56" text-anchor="middle" fill="#FFD600" font-size="9.5">M, L, T ...</text>
+              </g>
+              <g style="cursor:pointer;" onclick="selectConceptNode(3)">
+                <rect x="320" y="112" width="126" height="44" rx="8" fill="#0f1e40" stroke="#A78BFA" stroke-width="1.8"/>
+                <text x="383" y="132" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">4. Ecuaciones</text>
+                <text x="383" y="146" text-anchor="middle" fill="#A78BFA" font-size="9.5">Dimensionales</text>
+              </g>
+              <g style="cursor:pointer;" onclick="selectConceptNode(4)">
+                <rect x="158" y="112" width="126" height="44" rx="8" fill="#0f1e40" stroke="#00E676" stroke-width="1.8"/>
+                <text x="221" y="132" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">5. Principio de</text>
+                <text x="221" y="146" text-anchor="middle" fill="#00E676" font-size="9.5">Homogeneidad</text>
+              </g>
+              <g style="cursor:pointer;" onclick="selectConceptNode(5)">
+                <rect x="14" y="112" width="116" height="44" rx="8" fill="#0f1e40" stroke="#38bdf8" stroke-width="1.8"/>
+                <text x="72" y="132" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">6. Aplicaciones</text>
+                <text x="72" y="146" text-anchor="middle" fill="#38bdf8" font-size="9.5">y Rayleigh</text>
+              </g>
+              <g style="cursor:pointer;" onclick="selectConceptNode(6)">
+                <rect x="168" y="168" width="176" height="42" rx="8" fill="#1e1b4b" stroke="#FF9100" stroke-width="1.8"/>
+                <text x="256" y="187" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">7. Limitaciones</text>
+                <text x="256" y="201" text-anchor="middle" fill="#FF9100" font-size="9.5">Criterio físico necesario</text>
+              </g>
+            </svg>
+
+            <div class="callout" id="s15-node-detail">
+              <span>🧭</span>
+              <div><strong>Magnitudes físicas:</strong> Propiedades medibles expresadas con número y unidad. <button class="btn-ui" style="padding:2px 8px; margin-left:6px;" onclick="goToSlide(3)">Ir a Diap. 3</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📊 Tabla Resumen de Mecánica (SI)</div>
+            <table class="sci-table">
+              <thead>
+                <tr>
+                  <th>Magnitud</th>
+                  <th>Relación base</th>
+                  <th>Dimensión</th>
+                  <th>Unidad SI</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Área (\(A\))</td><td>\(l \cdot l\)</td><td><span class="dim-badge dim-L">\(L^2\)</span></td><td>\(\text{m}^2\)</td></tr>
+                <tr><td>Volumen (\(V\))</td><td>\(l^3\)</td><td><span class="dim-badge dim-L">\(L^3\)</span></td><td>\(\text{m}^3\)</td></tr>
+                <tr><td>Velocidad (\(v\))</td><td>\(d / t\)</td><td>\(LT^{-1}\)</td><td>\(\text{m/s}\)</td></tr>
+                <tr><td>Aceleración (\(a\))</td><td>\(\Delta v / t\)</td><td>\(LT^{-2}\)</td><td>\(\text{m/s}^2\)</td></tr>
+                <tr><td>Fuerza (\(F\))</td><td>\(m \cdot a\)</td><td>\(MLT^{-2}\)</td><td>\(\text{N}\)</td></tr>
+                <tr><td>Trabajo / Energía (\(W, E\))</td><td>\(F \cdot d\)</td><td>\(ML^2T^{-2}\)</td><td>\(\text{J}\)</td></tr>
+                <tr><td>Potencia (\(P\))</td><td>\(W / t\)</td><td>\(ML^2T^{-3}\)</td><td>\(\text{W}\)</td></tr>
+                <tr><td>Densidad (\(\rho\))</td><td>\(m / V\)</td><td>\(ML^{-3}\)</td><td>\(\text{kg/m}^3\)</td></tr>
+                <tr><td>Presión (\(p\))</td><td>\(F / A\)</td><td>\(ML^{-1}T^{-2}\)</td><td>\(\text{Pa}\)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-16" data-slide="16">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Comprueba tu dominio · 10 preguntas</span>
+            <h2 class="slide-title">Evaluación Interactiva</h2>
+            <div class="slide-subtitle">Responde cada ítem y recibe retroalimentación inmediata sobre la opción correcta y los errores de las incorrectas.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 16 / 17</span>
+        </div>
+        
+      
+        <div style="display:flex; flex-direction:column; gap:12px; flex:1;">
+          <!-- Barra de progreso y estado del cuestionario -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:rgba(15,26,52,0.85); padding:10px 14px; border-radius:12px; border:1px solid rgba(56,189,248,0.22);">
+            <div class="quiz-pills" id="quiz-pills">
+              <!-- Botones 1..10 generados por JS -->
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:0.86rem; color:var(--text-soft);">Puntuación: <strong id="quiz-score" style="color:var(--ok);">0 / 10</strong></span>
+              <button class="btn-ui" onclick="resetQuiz()">↺ Repetir cuestionario</button>
+            </div>
+          </div>
+
+          <!-- Contenedor de pregunta activa o resumen final -->
+          <div class="card card-accent" id="quiz-stage" style="flex:1; justify-content:space-between;">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+        </div>
+        
+    </section>
+    
+    <section class="slide-container" id="slide-17" data-slide="17">
+      
+        <div class="slide-header">
+          <div class="slide-title-group">
+            <span class="slide-kicker">Pensamiento físico en acción</span>
+            <h2 class="slide-title">Desafío Final Integrador</h2>
+            <div class="slide-subtitle">Aplica el método de Rayleigh para poner a prueba una hipótesis física.</div>
+          </div>
+          <span class="slide-num-pill">Diap. 17 / 17</span>
+        </div>
+        
+      
+        <div class="grid-2">
+          <div class="card card-accent">
+            <div class="card-title">🧠 Problema integrador</div>
+            <p class="card-text">
+              Un estudiante propone que el período \(T\) de un péndulo físico simple depende de su <strong>masa \(m\)</strong>, su <strong>longitud \(l\)</strong> y la <strong>aceleración de la gravedad \(g\)</strong>:
+            </p>
+            <div class="eq-box">
+              \[
+                T = k \, m^a \, l^b \, g^c \qquad ([k] = 1)
+              \]
+            </div>
+            <p class="card-text">Determina \(a, b, c\) paso a paso e interpreta qué revela el resultado:</p>
+
+            <div id="s17-steps" style="display:flex; flex-direction:column; gap:7px; font-size:0.88rem;">
+              <div class="eq-box step-item revealed" id="s17-s1">
+                <strong>Paso 1:</strong> Sustituimos dimensiones: \({\color{#FFD600}T} = {\color{#FF5252}M}^a \, {\color{#00E5FF}L}^b ({\color{#00E5FF}L}{\color{#FFD600}T}^{-2})^c = {\color{#FF5252}M}^a \, {\color{#00E5FF}L}^{b+c} \, {\color{#FFD600}T}^{-2c}\)
+              </div>
+              <div class="eq-box step-item" id="s17-s2">
+                <strong>Paso 2:</strong> Igualamos exponentes en \(M^0 L^0 T^1\): \(\; a = 0, \quad b + c = 0, \quad -2c = 1\)
+              </div>
+              <div class="eq-box step-item" id="s17-s3">
+                <strong>Paso 3:</strong> Resolvemos: \(\; a = 0, \quad b = \frac{1}{2}, \quad c = -\frac{1}{2} \implies \boxed{T = k\,m^0\sqrt{\frac{l}{g}} = k\sqrt{\frac{l}{g}}}\)
+              </div>
+              <div class="callout ok step-item" id="s17-s4">
+                <span>🔬</span>
+                <div>
+                  <strong>Lectura física crítica:</strong> Como \(a = 0\), la masa \(m\) desaparece (\(m^0 = 1\)). ¡El análisis dimensional refuta la hipótesis inicial y demuestra que el período <strong>no depende de la masa</strong>!
+                </div>
+              </div>
+            </div>
+
+            <div class="step-controls" style="margin-top:auto;">
+              <button class="btn-ui primary" onclick="advanceS17()">▶ Revelar siguiente paso</button>
+              <button class="btn-ui" onclick="resetS17()">↺ Reiniciar desafío</button>
+            </div>
+          </div>
+
+          <div class="diagram-box" style="justify-content:space-between; padding:18px;">
+            <svg viewBox="0 0 380 205" width="100%" style="max-width:400px;">
+              <!-- Comparación de dos péndulos de distinta masa pero igual longitud -->
+              <line x1="40" y1="18" x2="340" y2="18" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+              <!-- Péndulo A: masa pequeña -->
+              <g id="s17-pend-a">
+                <line x1="120" y1="18" x2="120" y2="145" stroke="#00E5FF" stroke-width="2.2"/>
+                <circle cx="120" cy="145" r="10" fill="#FF5252" stroke="#ffd600" stroke-width="1.5"/>
+                <text x="120" y="176" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">m₁ = 0.2 kg</text>
+              </g>
+              <!-- Péndulo B: masa grande -->
+              <g id="s17-pend-b">
+                <line x1="260" y1="18" x2="260" y2="145" stroke="#00E5FF" stroke-width="2.2"/>
+                <circle cx="260" cy="145" r="20" fill="#FF5252" stroke="#ffd600" stroke-width="1.5"/>
+                <text x="260" y="182" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">m₂ = 2.0 kg</text>
+              </g>
+              <text x="190" y="90" text-anchor="middle" fill="#FFD600" font-size="12" font-weight="800">Igual l ⇒ Igual T</text>
+            </svg>
+
+            <div style="width:100%; background:linear-gradient(135deg, rgba(0,229,255,0.14), rgba(129,140,248,0.18)); border:1px solid rgba(56,189,248,0.45); border-radius:14px; padding:16px; text-align:center;">
+              <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--dim-L); font-weight:700; margin-bottom:6px;">
+                Mensaje Final
+              </div>
+              <div style="font-size:1.08rem; font-weight:800; color:#ffffff; line-height:1.35;">
+                “Comprender las dimensiones es aprender a pensar físicamente antes de calcular.”
+              </div>
+            </div>
+          </div>
+        </div>
+        
+    </section>
+    
+  </main>
+
+  <footer class="deck-footer">
+    <div class="nav-group">
+      <button class="btn-ui" id="btnPrev" onclick="prevSlide()">← Anterior</button>
+      <span class="slide-counter-mono" id="slideCounter">01 / 17</span>
+      <button class="btn-ui primary" id="btnNext" onclick="nextSlide()">Siguiente →</button>
+    </div>
+    <div class="kbd-hint">
+      Atajos: ← / → navegar · <strong>O</strong> índice · <strong>F</strong> pantalla completa
+    </div>
+  </footer>
+
+  <!-- Modal / Índice de contenidos -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()">
+    <div class="drawer-modal" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:1.15rem; font-weight:800; color:#fff;">Índice de Contenidos (17 Diapositivas)</h3>
+        <button class="btn-ui" onclick="closeDrawer()">✕ Cerrar</button>
+      </div>
+      <div class="drawer-grid">
+        
+      <button class="drawer-item active" id="drawer-item-1" onclick="goToSlide(1); closeDrawer();">
+        <span class="drawer-num">01</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Portada: Análisis Dimensional</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-2" onclick="goToSlide(2); closeDrawer();">
+        <span class="drawer-num">02</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">¿Por qué estudiamos el Análisis Dimensional?</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-3" onclick="goToSlide(3); closeDrawer();">
+        <span class="drawer-num">03</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Magnitudes Físicas</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-4" onclick="goToSlide(4); closeDrawer();">
+        <span class="drawer-num">04</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Magnitudes Fundamentales del SI</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-5" onclick="goToSlide(5); closeDrawer();">
+        <span class="drawer-num">05</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Magnitudes Derivadas</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-6" onclick="goToSlide(6); closeDrawer();">
+        <span class="drawer-num">06</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Ecuación Dimensional</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-7" onclick="goToSlide(7); closeDrawer();">
+        <span class="drawer-num">07</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Principio de Homogeneidad Dimensional</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-8" onclick="goToSlide(8); closeDrawer();">
+        <span class="drawer-num">08</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Propiedades del Análisis Dimensional</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-9" onclick="goToSlide(9); closeDrawer();">
+        <span class="drawer-num">09</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Dimensiones de Constantes Físicas</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-10" onclick="goToSlide(10); closeDrawer();">
+        <span class="drawer-num">10</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Aplicaciones del Análisis Dimensional</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-11" onclick="goToSlide(11); closeDrawer();">
+        <span class="drawer-num">11</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Método de Rayleigh</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-12" onclick="goToSlide(12); closeDrawer();">
+        <span class="drawer-num">12</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Limitaciones del Análisis Dimensional</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-13" onclick="goToSlide(13); closeDrawer();">
+        <span class="drawer-num">13</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Ejemplos Resueltos</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-14" onclick="goToSlide(14); closeDrawer();">
+        <span class="drawer-num">14</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Errores Frecuentes</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-15" onclick="goToSlide(15); closeDrawer();">
+        <span class="drawer-num">15</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Mapa Conceptual y Resumen</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-16" onclick="goToSlide(16); closeDrawer();">
+        <span class="drawer-num">16</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Evaluación Interactiva</span>
+      </button>
+    
+      <button class="drawer-item" id="drawer-item-17" onclick="goToSlide(17); closeDrawer();">
+        <span class="drawer-num">17</span>
+        <span style="font-size:0.86rem; font-weight:600; color:#f1f5f9;">Desafío Final Integrador</span>
+      </button>
+    
+      </div>
+    </div>
+  </div>
+
+
+<script>
+  let currentSlide = 1;
+  const totalSlides = 17;
+
+  // Helper seguro para renderizar KaTeX en cualquier contenedor actualizado dinámicamente
+  function renderMath(target) {
+    if (!window.renderMathInElement) return;
+    renderMathInElement(target || document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  }
+
+  function updatePresentation() {
+    for (let i = 1; i <= totalSlides; i++) {
+      const slide = document.getElementById('slide-' + i);
+      if (slide) slide.classList.toggle('active', i === currentSlide);
+      const dItem = document.getElementById('drawer-item-' + i);
+      if (dItem) dItem.classList.toggle('active', i === currentSlide);
+    }
+
+    const numStr = (currentSlide < 10 ? '0' : '') + currentSlide;
+    document.getElementById('slideCounter').innerText = numStr + ' / ' + totalSlides;
+    document.getElementById('progressBar').style.width = ((currentSlide / totalSlides) * 100) + '%';
+
+    document.getElementById('btnPrev').disabled = (currentSlide === 1);
+    document.getElementById('btnNext').disabled = (currentSlide === totalSlides);
+
+    const activeSlide = document.getElementById('slide-' + currentSlide);
+    if (activeSlide) renderMath(activeSlide);
+  }
+
+  function nextSlide() {
+    if (currentSlide < totalSlides) { currentSlide++; updatePresentation(); }
+  }
+  function prevSlide() {
+    if (currentSlide > 1) { currentSlide--; updatePresentation(); }
+  }
+  function goToSlide(n) {
+    if (n >= 1 && n <= totalSlides) { currentSlide = n; updatePresentation(); }
+  }
+
+  function openDrawer() {
+    document.getElementById('drawerBackdrop').classList.add('open');
+  }
+  function closeDrawer() {
+    document.getElementById('drawerBackdrop').classList.remove('open');
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => {
+        document.getElementById('fs-btn').innerText = '✕ Salir Pantalla';
+      }).catch(() => {});
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().then(() => {
+        document.getElementById('fs-btn').innerText = '⛶ Proyector';
+      }).catch(() => {});
+    }
+  }
+
+  // Navegación por teclado (computadoras y controles de presentación)
+  document.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault(); nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); prevSlide();
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goToSlide(1);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goToSlide(totalSlides);
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault(); toggleFullScreen();
+    } else if (e.key === 'o' || e.key === 'O') {
+      e.preventDefault(); openDrawer();
+    } else if (e.key === 'Escape') {
+      closeDrawer();
+    }
+  });
+
+  // =========================================================================
+  // DIAPOSITIVA 2: SIMULADOR DE COHERENCIA FÍSICA
+  // =========================================================================
+  const s2Scenarios = [
+    {
+      prompt: "Un automóvil viaja a rapidez constante \\(v\\) durante un tiempo \\(t\\). ¿Cuál fórmula calcula correctamente la distancia \\(d\\)?",
+      okBtn: "Probar \\(d = v \\cdot t\\)",
+      badBtn: "Probar \\(d = \\frac{v}{t}\\)",
+      okVerdict: "<strong>Coherente:</strong> \\([v \\cdot t] = (LT^{-1})(T) = L \\implies\\) ¡Resultado en metros (distancia)!",
+      badVerdict: "<strong>Incoherente:</strong> \\([v / t] = \\frac{LT^{-1}}{T} = LT^{-2} \\neq L \\implies\\) Eso es aceleración, ¡no distancia!",
+      type: "car"
+    },
+    {
+      prompt: "Un objeto cae desde el reposo bajo gravedad \\(g\\) durante un tiempo \\(t\\). ¿Cuál ecuación da la altura \\(h\\)?",
+      okBtn: "Probar \\(h = \\frac{1}{2}gt^2\\)",
+      badBtn: "Probar \\(h = \\frac{1}{2}gt\\)",
+      okVerdict: "<strong>Coherente:</strong> \\([\\frac{1}{2}gt^2] = (1)(LT^{-2})(T^2) = L \\implies\\) ¡Dimensión de longitud!",
+      badVerdict: "<strong>Incoherente:</strong> \\([\\frac{1}{2}gt] = (LT^{-2})(T) = LT^{-1} \\neq L \\implies\\) ¡Calculaste velocidad en vez de altura!",
+      type: "drop"
+    },
+    {
+      prompt: "Al medir una distancia total, intentamos sumar dos cantidades medidas. ¿Qué operación tiene sentido físico?",
+      okBtn: "Probar \\(x = 12\\,\\text{m} + 5\\,\\text{m}\\)",
+      badBtn: "Probar \\(x = 12\\,\\text{m} + 3\\,\\text{s}\\)",
+      okVerdict: "<strong>Coherente:</strong> \\([12\\,\\text{m}] + [5\\,\\text{m}] = L + L = L \\implies 17\\,\\text{m}\\). Misma dimensión.",
+      badVerdict: "<strong>Absurdo físico:</strong> \\(L + T\\) no existe. No puedes sumar metros con segundos.",
+      type: "ruler"
+    },
+    {
+      prompt: "Un atleta recorre una pista de longitud \\(d\\) en un tiempo \\(t\\). ¿Cómo calculamos su rapidez \\(v\\)?",
+      okBtn: "Probar \\(v = \\frac{d}{t}\\)",
+      badBtn: "Probar \\(v = d \\cdot t\\)",
+      okVerdict: "<strong>Coherente:</strong> \\([d/t] = \\frac{L}{T} = LT^{-1} \\implies\\) Unidades \\(\\text{m/s}\\).",
+      badVerdict: "<strong>Incoherente:</strong> \\([d \\cdot t] = L \\cdot T \\neq LT^{-1} \\implies\\) ¡Resultado en \\(\\text{m}\\cdot\\text{s}\\), sin sentido cinemático!",
+      type: "speed"
+    }
+  ];
+
+  let s2Current = 0;
+  function selectS2Scenario(idx) {
+    s2Current = idx;
+    const btns = document.querySelectorAll('#s2-tabs .tab-btn');
+    btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    testS2Equation(true);
+  }
+
+  function testS2Equation(isOk) {
+    const sc = s2Scenarios[s2Current];
+    const info = document.getElementById('s2-info');
+    if (!info) return;
+    info.innerHTML = `
+      <p class="card-text">${sc.prompt}</p>
+      <div class="step-controls">
+        <button class="btn-ui ${isOk ? 'primary' : ''}" onclick="testS2Equation(true)">${sc.okBtn}</button>
+        <button class="btn-ui ${!isOk ? 'primary' : ''}" onclick="testS2Equation(false)">${sc.badBtn}</button>
+      </div>
+      <div class="eq-box ${isOk ? 'ok' : 'err'}">${isOk ? sc.okVerdict : sc.badVerdict}</div>
+    `;
+    renderMath(info);
+    drawS2Svg(sc.type, isOk);
+  }
+
+  function drawS2Svg(type, isOk) {
+    const svg = document.getElementById('s2-svg');
+    if (!svg) return;
+    const color = isOk ? '#10b981' : '#ef4444';
+    const statusText = isOk ? 'COHERENTE: DIMENSIÓN CORRECTA' : 'ALERTA: ERROR DIMENSIONAL';
+    let visual = '';
+
+    if (type === 'car' || type === 'speed') {
+      const targetX = isOk ? 280 : 120;
+      visual = `
+        <line x1="30" y1="200" x2="390" y2="200" stroke="#475569" stroke-width="4"/>
+        <line x1="50" y1="215" x2="${isOk ? 340 : 160}" y2="215" stroke="${color}" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <text x="195" y="236" text-anchor="middle" fill="${color}" font-size="12" font-weight="700">
+          ${isOk ? (type === 'car' ? 'd = v·t → [L] (metros)' : 'v = d/t → [LT⁻¹] (m/s)') : (type === 'car' ? 'd = v/t → [LT⁻²] (¡error!)' : 'v = d·t → [LT] (¡error!)')}
+        </text>
+        <g transform="translate(${targetX}, 162)">
+          <rect x="0" y="10" width="70" height="24" rx="7" fill="${color}" opacity="0.88"/>
+          <rect x="14" y="0" width="38" height="14" rx="5" fill="#e2e8f0" opacity="0.9"/>
+          <circle cx="16" cy="36" r="7" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+          <circle cx="54" cy="36" r="7" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+        </g>
+        ${!isOk ? '<text x="210" y="115" text-anchor="middle" fill="#ef4444" font-size="22" font-weight="900">⚠️ ¡Fórmula incompatible!</text>' : '<line x1="60" y1="176" x2="265" y2="176" stroke="#00E5FF" stroke-width="2.5"/><polygon points="273,176 263,171 263,181" fill="#00E5FF"/>'}
+      `;
+    } else if (type === 'drop') {
+      visual = `
+        <line x1="110" y1="55" x2="110" y2="240" stroke="#475569" stroke-width="3"/>
+        <line x1="102" y1="60" x2="118" y2="60" stroke="#00E5FF" stroke-width="2"/>
+        <line x1="102" y1="230" x2="118" y2="230" stroke="#00E5FF" stroke-width="2"/>
+        <text x="72" y="150" text-anchor="middle" fill="#00E5FF" font-size="13" font-weight="800">h [L]</text>
+        <circle cx="210" cy="${isOk ? 215 : 130}" r="16" fill="${color}" stroke="#fff" stroke-width="2"/>
+        <line x1="210" y1="70" x2="210" y2="${isOk ? 190 : 108}" stroke="#FFD600" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="295" y="145" text-anchor="middle" fill="${color}" font-size="13" font-weight="800">
+          ${isOk ? '[½gt²] = L ✓' : '[½gt] = LT⁻¹ ✗'}
+        </text>
+        <line x1="160" y1="242" x2="260" y2="242" stroke="#64748b" stroke-width="4"/>
+      `;
+    } else {
+      visual = `
+        <rect x="55" y="120" width="140" height="36" rx="6" fill="rgba(0,229,255,0.18)" stroke="#00E5FF" stroke-width="2"/>
+        <text x="125" y="143" text-anchor="middle" fill="#00E5FF" font-size="13" font-weight="800">12 m [L]</text>
+        <text x="215" y="144" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">+</text>
+        <rect x="235" y="120" width="130" height="36" rx="6" fill="${isOk ? 'rgba(0,229,255,0.18)' : 'rgba(255,214,0,0.18)'}" stroke="${isOk ? '#00E5FF' : '#FFD600'}" stroke-width="2"/>
+        <text x="300" y="143" text-anchor="middle" fill="${isOk ? '#00E5FF' : '#FFD600'}" font-size="13" font-weight="800">${isOk ? '5 m [L]' : '3 s [T]'}</text>
+        <text x="210" y="205" text-anchor="middle" fill="${color}" font-size="15" font-weight="800">
+          ${isOk ? '= 17 m [L]  ✓ Suma válida' : 'L + T → ✗ Dimensiones distintas'}
+        </text>
+      `;
+    }
+
+    svg.innerHTML = `
+      <rect x="16" y="14" width="388" height="34" rx="8" fill="${isOk ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.18)'}" stroke="${color}"/>
+      <text x="210" y="36" text-anchor="middle" fill="${color}" font-size="12.5" font-weight="800">${statusText}</text>
+      ${visual}
+    `;
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 3: ANATOMÍA DE UNA MEDICIÓN
+  // =========================================================================
+  const s3Parts = {
+    mag: "<span>📌</span><div><strong>Magnitud física (\\(d\\)):</strong> Es la propiedad observable que medimos (distancia recorrida).</div>",
+    val: "<span>🔢</span><div><strong>Valor numérico (\\(120\\)):</strong> Indica cuántas veces está contenida la unidad patrón en la medición.</div>",
+    unit: "<span>📏</span><div><strong>Unidad SI (\\(\\text{m}\\)):</strong> Es el patrón de referencia adoptado (el metro). Sin ella, el número \\(120\\) es ambiguo.</div>",
+    dim: "<span>🧬</span><div><strong>Dimensión (\\([d] = L\\)):</strong> Representa la naturaleza física de la magnitud, sin importar si se mide en metros, kilómetros o pies.</div>"
+  };
+
+  function inspectS3Part(key, btn) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const box = document.getElementById('s3-part-explain');
+    box.innerHTML = s3Parts[key];
+    renderMath(box);
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 4: 7 MAGNITUDES FUNDAMENTALES DEL SI
+  // =========================================================================
+  const siDetails = [
+    { title: "📏 Longitud — Dimensión \\(L\\) · Unidad SI: metro (\\(\\text{m}\\))", color: "var(--dim-L)", desc: "Mide la distancia entre dos puntos en el espacio. Ejemplos: altura de una persona (\\(1{,}75\\,\\text{m}\\)) o radio terrestre (\\(6{,}37\\times 10^6\\,\\text{m}\\))." },
+    { title: "⚖️ Masa — Dimensión \\(M\\) · Unidad SI: kilogramo (\\(\\text{kg}\\))", color: "var(--dim-M)", desc: "Mide la cantidad de materia e inercia de un cuerpo. Ejemplo: un libro (\\(0{,}8\\,\\text{kg}\\)) o un automóvil (\\(1200\\,\\text{kg}\\)). No confundir con peso." },
+    { title: "⏱️ Tiempo — Dimensión \\(T\\) · Unidad SI: segundo (\\(\\text{s}\\))", color: "var(--dim-T)", desc: "Mide la duración de un evento o intervalo entre sucesos. Ejemplo: latido cardíaco (\\(\\approx 0{,}8\\,\\text{s}\\)) o caída libre de un objeto." },
+    { title: "⚡ Corriente eléctrica — Dimensión \\(I\\) · Unidad SI: amperio (\\(\\text{A}\\))", color: "var(--dim-I)", desc: "Mide el flujo de carga eléctrica por unidad de tiempo. Ejemplo: un cargador de teléfono opera cerca de \\(2\\,\\text{A}\\)." },
+    { title: "🌡️ Temperatura termodinámica — Dimensión \\(\\Theta\\) · Unidad SI: kelvin (\\(\\text{K}\\))", color: "var(--dim-Theta)", desc: "Mide el nivel térmico absoluto asociado a la energía cinética promedio de las partículas. El punto de fusión del hielo es \\(273{,}15\\,\\text{K}\\)." },
+    { title: "⚛️ Cantidad de sustancia — Dimensión \\(N\\) · Unidad SI: mol (\\(\\text{mol}\\))", color: "var(--dim-N)", desc: "Cuenta entidades elementales (átomos o moléculas). \\(1\\,\\text{mol}\\) contiene \\(6{,}022\\times 10^{23}\\) entidades." },
+    { title: "💡 Intensidad luminosa — Dimensión \\(J\\) · Unidad SI: candela (\\(\\text{cd}\\))", color: "var(--dim-J)", desc: "Mide la potencia luminosa emitida por una fuente en una dirección dada, ponderada por la sensibilidad del ojo humano." }
+  ];
+
+  function selectSI(idx, el) {
+    document.querySelectorAll('#s4-grid .si-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    const item = siDetails[idx];
+    const box = document.getElementById('s4-detail');
+    box.innerHTML = `<div class="card-title" style="color:${item.color};">${item.title}</div><p class="card-text">${item.desc}</p>`;
+    renderMath(box);
+  }
+
+  function setS4Filter(mode) {
+    document.getElementById('s4-btn-all').classList.toggle('active', mode === 'all');
+    document.getElementById('s4-btn-mech').classList.toggle('active', mode === 'mech');
+    document.querySelectorAll('#s4-grid .si-card').forEach(card => {
+      const isMech = card.getAttribute('data-mech') === '1';
+      card.classList.toggle('dimmed', mode === 'mech' && !isMech);
+      card.classList.toggle('mechanics-highlight', mode === 'mech' && isMech);
+    });
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 5: MAGNITUDES DERIVADAS PASO A PASO
+  // =========================================================================
+  const derivedData = {
+    v: {
+      name: "Velocidad (\\(v\\))",
+      formula: "\\(v = \\frac{d}{t}\\)",
+      steps: [
+        "1. Relación física: cociente entre distancia (\\(d\\)) y tiempo (\\(t\\)).",
+        "2. Sustituimos dimensiones: \\([v] = \\frac{[d]}{[t]} = \\frac{\\color{#00E5FF}L}{\\color{#FFD600}T}\\)",
+        "3. Resultado: \\(\\boxed{[v] = LT^{-1}}\\) &nbsp;(Unidad SI: \\(\\text{m/s}\\))"
+      ],
+      blocks: [
+        { label: "d [L]", color: "#00E5FF" },
+        { label: "÷", color: "#94a3b8" },
+        { label: "t [T]", color: "#FFD600" }
+      ],
+      result: "[v] = L · T⁻¹"
+    },
+    a: {
+      name: "Aceleración (\\(a\\))",
+      formula: "\\(a = \\frac{\\Delta v}{t}\\)",
+      steps: [
+        "1. Relación física: cambio de velocidad (\\(\\Delta v\\)) por unidad de tiempo (\\(t\\)).",
+        "2. Sustituimos \\([\\Delta v] = LT^{-1}\\): \\([a] = \\frac{LT^{-1}}{T}\\)",
+        "3. Resultado: \\(\\boxed{[a] = LT^{-2}}\\) &nbsp;(Unidad SI: \\(\\text{m/s}^2\\))"
+      ],
+      blocks: [
+        { label: "v [LT⁻¹]", color: "#00E5FF" },
+        { label: "÷", color: "#94a3b8" },
+        { label: "t [T]", color: "#FFD600" }
+      ],
+      result: "[a] = L · T⁻²"
+    },
+    F: {
+      name: "Fuerza (\\(F\\))",
+      formula: "\\(F = m \\cdot a\\)",
+      steps: [
+        "1. Segunda ley de Newton: producto de masa (\\(m\\)) por aceleración (\\(a\\)).",
+        "2. Sustituimos: \\([F] = (\\color{#FF5252}M)(\\color{#00E5FF}L\\color{#FFD600}T^{-2})\\)",
+        "3. Resultado: \\(\\boxed{[F] = MLT^{-2}}\\) &nbsp;(Unidad SI: \\(\\text{N} = \\text{kg}\\cdot\\text{m/s}^2\\))"
+      ],
+      blocks: [
+        { label: "m [M]", color: "#FF5252" },
+        { label: "×", color: "#94a3b8" },
+        { label: "a [LT⁻²]", color: "#00E5FF" }
+      ],
+      result: "[F] = M · L · T⁻²"
+    },
+    W: {
+      name: "Trabajo mecánico (\\(W\\))",
+      formula: "\\(W = F \\cdot d\\)",
+      steps: [
+        "1. Relación física: fuerza aplicada (\\(F\\)) multiplicada por desplazamiento (\\(d\\)).",
+        "2. Sustituimos: \\([W] = (MLT^{-2})(L)\\)",
+        "3. Resultado: \\(\\boxed{[W] = ML^2T^{-2}}\\) &nbsp;(Unidad SI: \\(\\text{J} = \\text{N}\\cdot\\text{m}\\))"
+      ],
+      blocks: [
+        { label: "F [MLT⁻²]", color: "#FF5252" },
+        { label: "×", color: "#94a3b8" },
+        { label: "d [L]", color: "#00E5FF" }
+      ],
+      result: "[W] = M · L² · T⁻²"
+    },
+    rho: {
+      name: "Densidad (\\(\\rho\\))",
+      formula: "\\(\\rho = \\frac{m}{V}\\)",
+      steps: [
+        "1. Relación física: masa (\\(m\\)) dividida entre volumen (\\(V = l^3\\)).",
+        "2. Sustituimos: \\([\\rho] = \\frac{\\color{#FF5252}M}{\\color{#00E5FF}L^3}\\)",
+        "3. Resultado: \\(\\boxed{[\\rho] = ML^{-3}}\\) &nbsp;(Unidad SI: \\(\\text{kg/m}^3\\))"
+      ],
+      blocks: [
+        { label: "m [M]", color: "#FF5252" },
+        { label: "÷", color: "#94a3b8" },
+        { label: "V [L³]", color: "#00E5FF" }
+      ],
+      result: "[ρ] = M · L⁻³"
+    }
+  };
+
+  let s5Key = 'v';
+  let s5Step = 1;
+
+  function selectS5Derived(key, btn) {
+    s5Key = key;
+    s5Step = 1;
+    if (btn) {
+      document.querySelectorAll('#s5-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    renderS5();
+  }
+
+  function nextS5Step() {
+    if (s5Step < 3) { s5Step++; renderS5(); }
+  }
+  function resetS5Steps() {
+    s5Step = 1; renderS5();
+  }
+
+  function renderS5() {
+    const d = derivedData[s5Key];
+    const box = document.getElementById('s5-derivation');
+    if (!box) return;
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:1.02rem; color:#fff;">${d.name}</strong>
+        <span class="dim-badge dim-L">${d.formula}</span>
+      </div>
+      ${d.steps.map((txt, i) => `
+        <div class="eq-box ${i === 2 ? 'ok' : ''} step-item ${i < s5Step ? 'revealed' : ''}" style="text-align:left; font-size:0.88rem;">
+          ${txt}
+        </div>
+      `).join('')}
+    `;
+    renderMath(box);
+
+    const svg = document.getElementById('s5-svg');
+    if (svg) {
+      svg.innerHTML = `
+        <text x="210" y="34" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">ENSAMBLAJE DIMENSIONAL</text>
+        <rect x="34" y="64" width="128" height="58" rx="10" fill="rgba(15,26,52,0.9)" stroke="${d.blocks[0].color}" stroke-width="2"/>
+        <text x="98" y="98" text-anchor="middle" fill="${d.blocks[0].color}" font-size="15" font-weight="800">${d.blocks[0].label}</text>
+
+        <text x="210" y="100" text-anchor="middle" fill="#e2e8f0" font-size="24" font-weight="900">${d.blocks[1].label}</text>
+
+        <rect x="258" y="64" width="128" height="58" rx="10" fill="rgba(15,26,52,0.9)" stroke="${d.blocks[2].color}" stroke-width="2"/>
+        <text x="322" y="98" text-anchor="middle" fill="${d.blocks[2].color}" font-size="15" font-weight="800">${d.blocks[2].label}</text>
+
+        <line x1="98" y1="122" x2="210" y2="176" stroke="rgba(56,189,248,0.5)" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="322" y1="122" x2="210" y2="176" stroke="rgba(56,189,248,0.5)" stroke-width="2" stroke-dasharray="4 3"/>
+
+        <rect x="85" y="176" width="250" height="68" rx="12" fill="${s5Step === 3 ? 'rgba(16,185,129,0.16)' : 'rgba(15,26,52,0.7)'}" stroke="${s5Step === 3 ? '#10b981' : '#334155'}" stroke-width="2.2"/>
+        <text x="210" y="216" text-anchor="middle" fill="${s5Step === 3 ? '#ecfdf5' : '#64748b'}" font-size="19" font-weight="900">
+          ${s5Step === 3 ? d.result : 'Pulsa "Revelar siguiente paso"'}
+        </text>
+      `;
+    }
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 6: ECUACIÓN DIMENSIONAL (ANIMACIÓN EXPONENTES)
+  // =========================================================================
+  let s6Step = 1;
+  function advanceS6() {
+    if (s6Step < 3) { s6Step++; updateS6UI(); }
+  }
+  function resetS6() {
+    s6Step = 1; updateS6UI();
+  }
+  function playS6Auto() {
+    resetS6();
+    setTimeout(() => { s6Step = 2; updateS6UI(); }, 500);
+    setTimeout(() => { s6Step = 3; updateS6UI(); }, 1100);
+  }
+  function updateS6UI() {
+    for (let i = 1; i <= 3; i++) {
+      const el = document.getElementById('s6-step-' + i);
+      if (el) el.classList.toggle('revealed', i <= s6Step);
+    }
+    const svg = document.getElementById('s6-svg');
+    if (!svg) return;
+    const a = s6Step >= 2 ? '1' : '?';
+    const b = s6Step >= 2 ? '1' : '?';
+    const c = s6Step >= 3 ? '-2' : '?';
+    svg.innerHTML = `
+      <text x="200" y="34" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">MEDIDOR DE EXPONENTES: [F] = Mᵃ Lᵇ Tᶜ</text>
+
+      <rect x="35" y="65" width="95" height="125" rx="12" fill="rgba(255,82,82,0.12)" stroke="#FF5252" stroke-width="2"/>
+      <text x="82" y="102" text-anchor="middle" fill="#FF5252" font-size="26" font-weight="900">M</text>
+      <text x="82" y="142" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">a = ${a}</text>
+      <text x="82" y="172" text-anchor="middle" fill="#94a3b8" font-size="11">Masa</text>
+
+      <rect x="152" y="65" width="95" height="125" rx="12" fill="rgba(0,229,255,0.12)" stroke="#00E5FF" stroke-width="2"/>
+      <text x="200" y="102" text-anchor="middle" fill="#00E5FF" font-size="26" font-weight="900">L</text>
+      <text x="200" y="142" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">b = ${b}</text>
+      <text x="200" y="172" text-anchor="middle" fill="#94a3b8" font-size="11">Longitud</text>
+
+      <rect x="270" y="65" width="95" height="125" rx="12" fill="rgba(255,214,0,0.12)" stroke="#FFD600" stroke-width="2"/>
+      <text x="317" y="102" text-anchor="middle" fill="#FFD600" font-size="26" font-weight="900">T</text>
+      <text x="317" y="142" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">c = ${c}</text>
+      <text x="317" y="172" text-anchor="middle" fill="#94a3b8" font-size="11">Tiempo</text>
+
+      <rect x="55" y="218" width="290" height="50" rx="10" fill="${s6Step === 3 ? 'rgba(16,185,129,0.2)' : 'rgba(15,26,52,0.8)'}" stroke="${s6Step === 3 ? '#10b981' : '#334155'}" stroke-width="2"/>
+      <text x="200" y="249" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">
+        ${s6Step === 3 ? '[F] = M¹ L¹ T⁻² = MLT⁻²' : '[F] = Mᵃ Lᵇ Tᶜ'}
+      </text>
+    `;
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 7: PRINCIPIO DE HOMOGENEIDAD
+  // =========================================================================
+  function setS7Mode(mode) {
+    const isOk = (mode === 'ok');
+    document.getElementById('s7-btn-ok').classList.toggle('active', isOk);
+    document.getElementById('s7-btn-bad').classList.toggle('active', !isOk);
+
+    const content = document.getElementById('s7-content');
+    if (isOk) {
+      content.innerHTML = `
+        <div class="eq-box">\\[ x = v_0 t + \\frac{1}{2}at^2 \\]</div>
+        <div class="eq-box" style="text-align:left; font-size:0.9rem;">
+          • Término izquierdo: \\([x] = {\\color{#00E5FF}L}\\)<br>
+          • Primer sumando: \\([v_0 t] = (LT^{-1})(T) = {\\color{#00E5FF}L}\\)<br>
+          • Segundo sumando: \\([\\frac{1}{2}at^2] = (1)(LT^{-2})(T^2) = {\\color{#00E5FF}L}\\)
+        </div>
+        <div class="eq-box ok">
+          <strong>Conclusión:</strong> \\(L = L + L \\implies\\) <strong>Dimensionalmente homogénea</strong>
+        </div>
+      `;
+    } else {
+      content.innerHTML = `
+        <div class="eq-box err">\\[ x = v_0 t + \\frac{1}{2}at \\quad \\text{(¡Falta un exponente } ^2\\text{!)} \\]</div>
+        <div class="eq-box" style="text-align:left; font-size:0.9rem;">
+          • Término izquierdo: \\([x] = {\\color{#00E5FF}L}\\)<br>
+          • Primer sumando: \\([v_0 t] = {\\color{#00E5FF}L}\\)<br>
+          • Segundo sumando: \\([\\frac{1}{2}at] = (LT^{-2})(T) = {\\color{#ef4444}LT^{-1}}\\)
+        </div>
+        <div class="eq-box err">
+          <strong>Conclusión:</strong> \\(L \\neq L + LT^{-1} \\implies\\) <strong>¡Incorrecta!</strong> No se puede sumar distancia (\\(\\text{m}\\)) con velocidad (\\(\\text{m/s}\\)).
+        </div>
+      `;
+    }
+    renderMath(content);
+
+    const svg = document.getElementById('s7-svg');
+    if (svg) {
+      const tilt = isOk ? 0 : -11;
+      const rightLabel = isOk ? 'L + L' : 'L + LT⁻¹';
+      const rightCol = isOk ? '#10b981' : '#ef4444';
+      svg.innerHTML = `
+        <text x="210" y="34" text-anchor="middle" fill="${rightCol}" font-size="14" font-weight="800">
+          ${isOk ? 'BALANZA EQUILIBRADA: HOMOGÉNEA ✓' : 'BALANZA DESEQUILIBRADA: INCOHERENTE ✗'}
+        </text>
+        <polygon points="210,245 190,275 230,275" fill="#475569"/>
+        <line x1="210" y1="125" x2="210" y2="245" stroke="#64748b" stroke-width="5"/>
+        <g transform="rotate(${tilt}, 210, 125)" style="transition: transform 0.4s ease;">
+          <line x1="75" y1="125" x2="345" y2="125" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="210" cy="125" r="7" fill="#38bdf8"/>
+          <!-- Platillo izquierdo -->
+          <rect x="42" y="142" width="100" height="44" rx="8" fill="rgba(0,229,255,0.16)" stroke="#00E5FF" stroke-width="2"/>
+          <text x="92" y="169" text-anchor="middle" fill="#00E5FF" font-size="16" font-weight="900">[x] = L</text>
+          <!-- Platillo derecho -->
+          <rect x="272" y="142" width="112" height="44" rx="8" fill="${isOk ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)'}" stroke="${rightCol}" stroke-width="2"/>
+          <text x="328" y="169" text-anchor="middle" fill="${rightCol}" font-size="15" font-weight="900">${rightLabel}</text>
+        </g>
+      `;
+    }
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 8: PROPIEDADES DEL ANÁLISIS DIMENSIONAL
+  // =========================================================================
+  const s8Props = [
+    {
+      title: "1. Homogeneidad en sumas y restas",
+      text: "Solo se pueden sumar o restar magnitudes con idénticas dimensiones. Al analizar dimensionalmente, el signo + o − equivale a una igualdad dimensional:",
+      eq: "\\[ [A + B - C] = [A] = [B] = [C] \\]",
+      ex: "Ejemplo: Si \\(E = mgh + \\frac{1}{2}mv^2\\), entonces \\([mgh] = [\\frac{1}{2}mv^2] = ML^2T^{-2}\\)."
+    },
+    {
+      title: "2. Funciones trigonométricas, exponenciales y logarítmicas",
+      text: "Todo argumento dentro de \\(\\sin, \\cos, \\tan, \\exp, \\ln\\) representa una razón pura o un ángulo en radianes; por tanto, es <strong>adimensional</strong> (dimensión \\(1\\)).",
+      eq: "\\[ [\\sin(\\omega t)] = 1 \\implies [\\omega t] = 1 \\implies [\\omega] = T^{-1} \\]",
+      ex: "Igual ocurre en decaimiento radiactivo: \\(N = N_0 e^{-\\lambda t} \\implies [\\lambda t] = 1 \\implies [\\lambda] = T^{-1}\\)."
+    },
+    {
+      title: "3. Números puros y constantes numéricas",
+      text: "Los números reales (\\(2, \\frac{1}{2}, \\sqrt{3}, \\pi, e\\)) no poseen unidades físicas. Su ecuación dimensional es siempre la unidad \\(1\\).",
+      eq: "\\[ [\\pi] = 1, \\qquad [\\tfrac{1}{2}] = 1, \\qquad [\\sqrt{2}] = 1 \\]",
+      ex: "En \\(A = \\pi r^2\\), solo importa \\(r^2\\): \\([A] = (1)(L^2) = L^2\\)."
+    },
+    {
+      title: "4. Exponentes de potencias",
+      text: "El exponente al que se eleva cualquier base debe ser un número puro adimensional, pues indica cuántas veces se multiplica la base.",
+      eq: "\\[ y = y_0 \\cdot 2^{kx} \\implies [kx] = 1 \\implies [k] = L^{-1} \\]",
+      ex: "Un exponente nunca puede tener unidades como \\(2^{5\\,\\text{metros}}\\); carece de sentido."
+    },
+    {
+      title: "5. Verificación de relaciones físicas",
+      text: "Las ecuaciones dimensionales operan como álgebra ordinaria de potencias, permitiendo comprobar rápidamente si una fórmula despejada es coherente.",
+      eq: "\\[ v^2 = 2gh \\implies [LT^{-1}]^2 = (1)(LT^{-2})(L) \\implies L^2T^{-2} = L^2T^{-2} \\]",
+      ex: "Si al despejar obtuvieras \\(v = 2gh\\), las dimensiones \\(LT^{-1} \\neq L^2T^{-2}\\) te alertan de inmediato."
+    }
+  ];
+
+  function selectS8Prop(idx, btn) {
+    if (btn) {
+      document.querySelectorAll('#s8-list .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const p = s8Props[idx];
+    const card = document.getElementById('s8-detail-card');
+    if (!card) return;
+    card.innerHTML = `
+      <div>
+        <div class="card-title" style="color:var(--dim-L); margin-bottom:8px;">${p.title}</div>
+        <p class="card-text">${p.text}</p>
+      </div>
+      <div class="eq-box ok">${p.eq}</div>
+      <div class="callout">
+        <span>📘</span>
+        <div>${p.ex}</div>
+      </div>
+    `;
+    renderMath(card);
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 9: CONSTANTES FÍSICAS (G y k)
+  // =========================================================================
+  function selectS9Const(which) {
+    document.getElementById('s9-tab-g').classList.toggle('active', which === 'G');
+    document.getElementById('s9-tab-k').classList.toggle('active', which === 'k');
+    const box = document.getElementById('s9-derivation');
+    const svg = document.getElementById('s9-svg');
+    const cap = document.getElementById('s9-caption');
+
+    if (which === 'G') {
+      box.innerHTML = `
+        <div class="eq-box">Ley de Gravitación Universal: \\[ F = G\\frac{m_1 m_2}{r^2} \\implies G = \\frac{F \\cdot r^2}{m_1 m_2} \\]</div>
+        <div class="eq-box" style="text-align:left; font-size:0.9rem;">
+          Sustituimos dimensiones:<br>
+          \\[ [G] = \\frac{[F][r]^2}{[m_1][m_2]} = \\frac{({\\color{#FF5252}M}{\\color{#00E5FF}L}{\\color{#FFD600}T}^{-2})({\\color{#00E5FF}L}^2)}{{\\color{#FF5252}M}\\cdot{\\color{#FF5252}M}} = \\frac{M L^3 T^{-2}}{M^2} \\]
+        </div>
+        <div class="eq-box ok">\\[ \\boxed{[G] = M^{-1} L^3 T^{-2}} \\quad \\text{(SI: } \\text{N}\\cdot\\text{m}^2/\\text{kg}^2 \\text{)} \\]</div>
+      `;
+      svg.innerHTML = `
+        <circle cx="110" cy="145" r="34" fill="#FF5252" opacity="0.85" stroke="#ffd600" stroke-width="2"/>
+        <text x="110" y="150" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">m₁ [M]</text>
+        <circle cx="310" cy="145" r="24" fill="#38bdf8" opacity="0.88" stroke="#fff" stroke-width="2"/>
+        <text x="310" y="150" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">m₂ [M]</text>
+        <line x1="145" y1="145" x2="285" y2="145" stroke="#00E5FF" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="215" y="132" text-anchor="middle" fill="#00E5FF" font-size="13" font-weight="800">r [L]</text>
+        <line x1="150" y1="168" x2="195" y2="168" stroke="#FFD600" stroke-width="2.5"/>
+        <polygon points="203,168 193,163 193,173" fill="#FFD600"/>
+        <text x="175" y="188" text-anchor="middle" fill="#FFD600" font-size="12" font-weight="800">F [MLT⁻²]</text>
+        <text x="210" y="48" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="800">Constante G ≈ 6.67 × 10⁻¹¹ N·m²/kg²</text>
+      `;
+      cap.innerHTML = "Interacción gravitacional entre dos masas \\(m_1\\) y \\(m_2\\) separadas una distancia \\(r\\).";
+    } else {
+      box.innerHTML = `
+        <div class="eq-box">Ley de Hooke (resorte elástico): \\[ F = k x \\implies k = \\frac{F}{x} \\]</div>
+        <div class="eq-box" style="text-align:left; font-size:0.9rem;">
+          Sustituimos \\([F] = MLT^{-2}\\) y estiramiento \\([x] = L\\):<br>
+          \\[ [k] = \\frac{[F]}{[x]} = \\frac{{\\color{#FF5252}M}{\\color{#00E5FF}L}{\\color{#FFD600}T}^{-2}}{{\\color{#00E5FF}L}} \\]
+        </div>
+        <div class="eq-box ok">\\[ \\boxed{[k] = M T^{-2}} \\quad \\text{(SI: } \\text{N/m} = \\text{kg/s}^2 \\text{)} \\]</div>
+      `;
+      svg.innerHTML = `
+        <rect x="40" y="95" width="16" height="100" fill="#475569"/>
+        <polyline points="56,145 80,120 105,170 130,120 155,170 180,120 205,170 225,145" fill="none" stroke="#00E5FF" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="225" y="115" width="60" height="60" rx="8" fill="#FF5252" stroke="#ffd600" stroke-width="2"/>
+        <text x="255" y="150" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">m</text>
+        <line x1="285" y1="145" x2="345" y2="145" stroke="#FFD600" stroke-width="3"/>
+        <polygon points="355,145 343,139 343,151" fill="#FFD600"/>
+        <text x="320" y="130" text-anchor="middle" fill="#FFD600" font-size="13" font-weight="800">F</text>
+        <line x1="225" y1="205" x2="285" y2="205" stroke="#00E676" stroke-width="2.5"/>
+        <text x="255" y="226" text-anchor="middle" fill="#00E676" font-size="13" font-weight="800">x [L]</text>
+        <text x="210" y="48" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="800">Constante elástica k [MT⁻²] (N/m)</text>
+      `;
+      cap.innerHTML = "Un resorte de rigidez \\(k\\) estirado una distancia \\(x\\) ejerce una fuerza restauradora \\(F = kx\\).";
+    }
+    renderMath(box);
+    renderMath(cap);
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 10: APLICACIONES
+  // =========================================================================
+  const s10Apps = [
+    {
+      title: "1. Comprobar la coherencia dimensional",
+      desc: "Antes de resolver un problema numérico, verificamos que ambos lados de la ecuación tengan las mismas dimensiones.",
+      eq: "\\[ \\text{En } E_p = mgh: \\quad [mgh] = M(LT^{-2})(L) = ML^2T^{-2} = [E] \\; \\checkmark \\]"
+    },
+    {
+      title: "2. Determinar dimensiones de constantes empíricas",
+      desc: "Cuando un modelo experimental introduce un parámetro de proporcionalidad, podemos deducir sus unidades SI.",
+      eq: "\\[ \\text{Ley de Poiseuille / arrastre: } F = 6\\pi\\eta r v \\implies [\\eta] = \\frac{MLT^{-2}}{L\\cdot LT^{-1}} = ML^{-1}T^{-1} \\]"
+    },
+    {
+      title: "3. Deducir relaciones entre magnitudes físicas",
+      desc: "Mediante el método de Rayleigh podemos predecir cómo depende una variable de otras sin resolver ecuaciones diferenciales.",
+      eq: "\\[ T_p \\propto l^{1/2} g^{-1/2} \\implies T_p = k\\sqrt{\\frac{l}{g}} \\]"
+    },
+    {
+      title: "4. Convertir unidades de medida entre sistemas",
+      desc: "Conociendo la ecuación dimensional \\(M^a L^b T^c\\), transformamos factores entre múltiplos o sistemas de unidades con seguridad.",
+      eq: "\\[ 72\\,\\frac{\\text{km}}{\\text{h}} = 72\\cdot\\frac{1000\\,\\text{m}}{3600\\,\\text{s}} = 20\\,\\frac{\\text{m}}{\\text{s}} \\quad ([v] = LT^{-1}) \\]"
+    },
+    {
+      title: "5. Detectar errores algebraicos en despejes",
+      desc: "Si al despejar una variable olvidamos un cuadrado o invertimos una fracción, la incoherencia dimensional delata el fallo al instante.",
+      eq: "\\[ \\text{Despeje erróneo: } t = \\sqrt{\\frac{g}{2h}} \\implies \\left[\\sqrt{\\frac{LT^{-2}}{L}}\\right] = T^{-1} \\neq T \\; \\text{✗} \\]"
+    }
+  ];
+
+  function selectS10App(idx, btn) {
+    document.querySelectorAll('#s10-cards .si-card').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+    const a = s10Apps[idx];
+    const box = document.getElementById('s10-detail');
+    box.innerHTML = `
+      <div class="card-title" style="color:var(--dim-L); font-size:1.05rem;">${a.title}</div>
+      <p class="card-text">${a.desc}</p>
+      <div class="eq-box ok">${a.eq}</div>
+    `;
+    renderMath(box);
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 11 & 17: RAYLEIGH Y PÉNDULOS ANIMADOS
+  // =========================================================================
+  let s11Step = 1;
+  function advanceS11() {
+    if (s11Step < 4) { s11Step++; updateS11UI(); }
+  }
+  function resetS11() {
+    s11Step = 1; updateS11UI();
+  }
+  function updateS11UI() {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('s11-s' + i);
+      if (el) el.classList.toggle('revealed', i <= s11Step);
+    }
+  }
+
+  let pendulumLen = 1.0;
+  function updatePendulumLength(val) {
+    pendulumLen = parseFloat(val);
+    const T = 2 * Math.PI * Math.sqrt(pendulumLen / 9.81);
+    document.getElementById('s11-len-val').innerText = pendulumLen.toFixed(1) + ' m';
+    document.getElementById('s11-t-val').innerText = T.toFixed(2) + ' s';
+    const pxLen = 65 + (pendulumLen - 0.4) * 32;
+    const rod = document.getElementById('s11-rod');
+    const bob = document.getElementById('s11-bob');
+    const txt = document.getElementById('s11-bob-txt');
+    if (rod && bob && txt) {
+      rod.setAttribute('y2', 20 + pxLen);
+      bob.setAttribute('cy', 20 + pxLen);
+      txt.setAttribute('y', 24 + pxLen);
+    }
+  }
+
+  let s17Step = 1;
+  function advanceS17() {
+    if (s17Step < 4) { s17Step++; updateS17UI(); }
+  }
+  function resetS17() {
+    s17Step = 1; updateS17UI();
+  }
+  function updateS17UI() {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('s17-s' + i);
+      if (el) el.classList.toggle('revealed', i <= s17Step);
+    }
+  }
+
+  function animatePendulums(ts) {
+    const t = ts / 1000;
+    const arm11 = document.getElementById('s11-pendulum-arm');
+    if (arm11 && currentSlide === 11) {
+      const omega = Math.sqrt(9.81 / pendulumLen);
+      const angle = 20 * Math.sin(omega * t);
+      arm11.setAttribute('transform', `rotate(${angle}, 190, 20)`);
+    }
+    const armA = document.getElementById('s17-pend-a');
+    const armB = document.getElementById('s17-pend-b');
+    if (armA && armB && currentSlide === 17) {
+      const angle = 18 * Math.sin(2.4 * t);
+      armA.setAttribute('transform', `rotate(${angle}, 120, 18)`);
+      armB.setAttribute('transform', `rotate(${angle}, 260, 18)`);
+    }
+    requestAnimationFrame(animatePendulums);
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 13: EJEMPLOS RESUELTOS
+  // =========================================================================
+  const s13Exercises = [
+    {
+      title: "Ejercicio 1: Energía cinética",
+      statement: "Determina la ecuación dimensional de la energía cinética: \\[ E_c = \\frac{1}{2} m v^2 \\]",
+      steps: [
+        "<strong>1. Identificamos factores:</strong> \\(\\frac{1}{2}\\) es adimensional (\\([\\frac{1}{2}]=1\\)), \\([m] = M\\) y \\([v] = LT^{-1}\\).",
+        "<strong>2. Aplicamos dimensiones:</strong> \\([E_c] = (1) \\cdot M \\cdot (LT^{-1})^2\\)",
+        "<strong>3. Resultado final:</strong> \\(\\boxed{[E_c] = ML^2T^{-2}}\\) (igual que el trabajo \\(W\\))."
+      ],
+      takeaway: "Toda forma de energía (cinética, potencial, térmica) comparte exactamente la misma dimensión: \\(ML^2T^{-2}\\) (joule, \\(\\text{J}\\))."
+    },
+    {
+      title: "Ejercicio 2: Homogeneidad cinemática",
+      statement: "Comprueba si la ecuación de Torricelli es dimensionalmente homogénea: \\[ v^2 = v_0^2 + 2ax \\]",
+      steps: [
+        "<strong>1. Término izquierdo:</strong> \\([v^2] = (LT^{-1})^2 = L^2T^{-2}\\)",
+        "<strong>2. Sumandos derechos:</strong> \\([v_0^2] = L^2T^{-2}\\) y \\([2ax] = (1)(LT^{-2})(L) = L^2T^{-2}\\)",
+        "<strong>3. Conclusión:</strong> \\(L^2T^{-2} = L^2T^{-2} + L^2T^{-2} \\implies\\) <strong>¡Es dimensionalmente homogénea!</strong>"
+      ],
+      takeaway: "Al elevar una velocidad al cuadrado, todos sus exponentes se multiplican por 2: \\((LT^{-1})^2 = L^2T^{-2}\\)."
+    },
+    {
+      title: "Ejercicio 3: Constante de amortiguamiento",
+      statement: "En movimiento en fluidos lentos, la fuerza de resistencia es \\(F = Cv\\). Halla \\([C]\\).",
+      steps: [
+        "<strong>1. Despejamos \\(C\\):</strong> \\(C = \\frac{F}{v} \\implies [C] = \\frac{[F]}{[v]}\\)",
+        "<strong>2. Sustituimos dimensiones:</strong> \\([C] = \\frac{MLT^{-2}}{LT^{-1}} = M L^{1-1} T^{-2 - (-1)}\\)",
+        "<strong>3. Resultado final:</strong> \\(\\boxed{[C] = MT^{-1}}\\) &nbsp;(En el SI: \\(\\text{kg/s}\\))."
+      ],
+      takeaway: "Ten mucho cuidado al restar exponentes negativos en el denominador: \\(T^{-2} / T^{-1} = T^{-2 - (-1)} = T^{-1}\\)."
+    }
+  ];
+
+  let s13Idx = 0;
+  let s13Step = 1;
+  function selectS13Ex(idx, btn) {
+    s13Idx = idx; s13Step = 1;
+    if (btn) {
+      document.querySelectorAll('#s13-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    renderS13();
+  }
+  function advanceS13() { if (s13Step < 3) { s13Step++; renderS13(); } }
+  function showAllS13() { s13Step = 3; renderS13(); }
+  function resetS13() { s13Step = 1; renderS13(); }
+
+  function renderS13() {
+    const ex = s13Exercises[s13Idx];
+    const pCard = document.getElementById('s13-problem-card');
+    const sCard = document.getElementById('s13-summary-card');
+    if (!pCard || !sCard) return;
+
+    pCard.innerHTML = `
+      <div class="card-title">${ex.title}</div>
+      <div class="eq-box">${ex.statement}</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${ex.steps.map((st, i) => `
+          <div class="eq-box ${i === 2 ? 'ok' : ''} step-item ${i < s13Step ? 'revealed' : ''}" style="text-align:left; font-size:0.9rem;">
+            ${st}
+          </div>
+        `).join('')}
+      </div>
+      <div class="step-controls" style="margin-top:auto;">
+        <button class="btn-ui primary" onclick="advanceS13()">▶ Revelar paso</button>
+        <button class="btn-ui" onclick="showAllS13()">👁️ Mostrar todo</button>
+        <button class="btn-ui" onclick="resetS13()">↺ Reiniciar</button>
+      </div>
+    `;
+
+    sCard.innerHTML = `
+      <div>
+        <div class="card-title" style="color:var(--dim-L); margin-bottom:10px;">💡 Razonamiento clave</div>
+        <div class="callout ok">
+          <span>🎯</span>
+          <div>${ex.takeaway}</div>
+        </div>
+      </div>
+      <div class="eq-box" style="text-align:left; font-size:0.86rem;">
+        <strong>Recuerda los exponentes:</strong><br>
+        • Potencia de potencia: \\((LT^{-1})^2 = L^2 T^{-2}\\)<br>
+        • División de potencias: \\(\\frac{T^{-2}}{T^{-1}} = T^{-2+1} = T^{-1}\\)
+      </div>
+    `;
+    renderMath(pCard);
+    renderMath(sCard);
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 14: ERRORES FRECUENTES
+  // =========================================================================
+  const misconceptions = [
+    { err: "Confundir unidades con dimensiones: escribir \\([v] = \\text{m/s}\\).", fix: "<strong>Corrección:</strong> \\(\\text{m/s}\\) es la <em>unidad SI</em>. La <em>dimensión</em> se escribe con letras mayúsculas: \\([v] = LT^{-1}\\)." },
+    { err: "Confundir masa con peso: asignar \\([P] = M\\) al peso.", fix: "<strong>Corrección:</strong> El peso \\(P = mg\\) es una <em>fuerza</em>: \\([P] = MLT^{-2}\\). Solo la masa tiene dimensión \\(M\\)." },
+    { err: "Sumar magnitudes distintas: \\(4\\,\\text{m} + 2\\,\\text{s} = 6\\,\\text{m}\\cdot\\text{s}\\).", fix: "<strong>Corrección:</strong> Principio de homogeneidad: solo se suman términos de igual dimensión (\\(L + L = L\\))." },
+    { err: "Olvidar los signos negativos en exponentes: escribir \\([a] = LT^2\\).", fix: "<strong>Corrección:</strong> Como el tiempo divide (\\(\\text{m/s}^2\\)), al subir al numerador cambia de signo: \\([a] = LT^{-2}\\)." },
+    { err: "Creer que toda constante es adimensional (\\([G] = 1\\) o \\([k] = 1\\)).", fix: "<strong>Corrección:</strong> Solo las constantes numéricas (\\(\\pi, 2\\)) son adimensionales; \\([G] = M^{-1}L^3T^{-2}\\) y \\([k] = MT^{-2}\\)." },
+    { err: "Asumir que si una fórmula es homogénea, es físicamente verdadera.", fix: "<strong>Corrección:</strong> \\(E_c = 5mv^2\\) es dimensionalmente homogénea, pero físicamente falsa (falta el factor real \\(1/2\\))." }
+  ];
+
+  let errorFixedState = [false, false, false, false, false, false];
+  function renderErrors() {
+    const grid = document.getElementById('s14-grid');
+    if (!grid) return;
+    grid.innerHTML = misconceptions.map((item, idx) => {
+      const fixed = errorFixedState[idx];
+      return `
+        <div class="misconception-card ${fixed ? 'fixed' : ''}" onclick="toggleError(${idx})">
+          <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:${fixed ? 'var(--ok)' : '#fca5a5'};">
+            ${fixed ? '✅ Corrección' : '❌ Error frecuente #' + (idx + 1)}
+          </div>
+          <div style="font-size:0.88rem; line-height:1.45; color:#f1f5f9;">
+            ${fixed ? item.fix : item.err}
+          </div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:auto;">
+            ${fixed ? 'Clic para ver el error' : 'Clic para ver la corrección →'}
+          </div>
+        </div>
+      `;
+    }).join('');
+    renderMath(grid);
+  }
+  function toggleError(idx) {
+    errorFixedState[idx] = !errorFixedState[idx];
+    renderErrors();
+  }
+  function toggleAllErrors(showFix) {
+    errorFixedState = errorFixedState.map(() => showFix);
+    renderErrors();
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 15: MAPA CONCEPTUAL
+  // =========================================================================
+  const conceptNodes = [
+    { name: "Magnitudes físicas", desc: "Propiedades medibles con número y unidad.", slide: 3 },
+    { name: "Fundamentales y derivadas", desc: "7 bases del SI (M, L, T en Mecánica) combinadas para formar derivadas.", slide: 4 },
+    { name: "Dimensiones", desc: "Naturaleza física de la magnitud indicada entre corchetes [X].", slide: 5 },
+    { name: "Ecuaciones dimensionales", desc: "Expresión en potencias Mᵃ Lᵇ Tᶜ para cualquier magnitud.", slide: 6 },
+    { name: "Homogeneidad dimensional", desc: "Todos los términos sumados o restados deben compartir la misma dimensión.", slide: 7 },
+    { name: "Aplicaciones y Rayleigh", desc: "Verificar fórmulas, hallar constantes y deducir leyes funcionales.", slide: 11 },
+    { name: "Limitaciones", desc: "No determina constantes adimensionales (½, 2π) ni prueba verdad física absoluta.", slide: 12 }
+  ];
+  function selectConceptNode(idx) {
+    const n = conceptNodes[idx];
+    const box = document.getElementById('s15-node-detail');
+    if (!box) return;
+    box.innerHTML = `<span>🧭</span><div><strong>${n.name}:</strong> ${n.desc} <button class="btn-ui" style="padding:2px 9px; margin-left:6px;" onclick="goToSlide(${n.slide})">Ir a Diap. ${n.slide}</button></div>`;
+  }
+
+  // =========================================================================
+  // DIAPOSITIVA 16: EVALUACIÓN INTERACTIVA (10 PREGUNTAS)
+  // =========================================================================
+  const quizQuestions = [
+    {
+      cat: "Dimensión fundamental",
+      q: "¿Cuál es la ecuación dimensional y la unidad SI de la temperatura termodinámica?",
+      opts: ["\\(\\Theta\\) y kelvin (\\(\\text{K}\\))", "\\(T\\) y grado Celsius (\\(^\\circ\\text{C}\\))", "\\(I\\) y kelvin (\\(\\text{K}\\))", "\\(N\\) y joule (\\(\\text{J}\\))"],
+      ans: 0,
+      whyOk: "La temperatura termodinámica tiene dimensión \\(\\Theta\\) y su unidad oficial en el SI es el kelvin (\\(\\text{K}\\)).",
+      whyBad: "B usa \\(T\\) (reservado para el tiempo) y °C; C confunde corriente (\\(I\\)); D confunde cantidad de sustancia (\\(N\\))."
+    },
+    {
+      cat: "Dimensión fundamental",
+      q: "En el estudio de la Mecánica clásica, ¿cuáles son las tres dimensiones fundamentales principales?",
+      opts: ["\\(M, L, I\\)", "\\(L, T, \\Theta\\)", "\\(M, L, T\\)", "\\(M, N, J\\)"],
+      ans: 2,
+      whyOk: "Toda magnitud mecánica (velocidad, fuerza, energía, densidad) se expresa con Masa (\\(M\\)), Longitud (\\(L\\)) y Tiempo (\\(T\\)).",
+      whyBad: "Las otras opciones incluyen corriente eléctrica (\\(I\\)), temperatura (\\(\\Theta\\)) o cantidad de sustancia (\\(N\\)), propias de otras ramas."
+    },
+    {
+      cat: "Magnitud derivada",
+      q: "Sabiendo que la presión es \\(p = \\frac{F}{A}\\), ¿cuál es su ecuación dimensional?",
+      opts: ["\\(MLT^{-2}\\)", "\\(ML^{-1}T^{-2}\\)", "\\(ML^2T^{-2}\\)", "\\(ML^{-2}T^{-1}\\)"],
+      ans: 1,
+      whyOk: "\\([p] = \\frac{[F]}{[A]} = \\frac{MLT^{-2}}{L^2} = ML^{1-2}T^{-2} = ML^{-1}T^{-2}\\).",
+      whyBad: "A es fuerza; C es trabajo/energía (fuerza por área en vez de entre área); D invierte los exponentes de \\(L\\) y \\(T\\)."
+    },
+    {
+      cat: "Magnitud derivada",
+      q: "La potencia mecánica se define como \\(P = \\frac{W}{t}\\). ¿Cuál es \\([P]\\)?",
+      opts: ["\\(ML^2T^{-3}\\)", "\\(ML^2T^{-2}\\)", "\\(MLT^{-3}\\)", "\\(ML^2T^{-1}\\)"],
+      ans: 0,
+      whyOk: "Como \\([W] = ML^2T^{-2}\\) y \\([t] = T\\), al dividir resulta \\([P] = \\frac{ML^2T^{-2}}{T} = ML^2T^{-3}\\).",
+      whyBad: "B corresponde al trabajo \\(W\\) sin dividir por \\(t\\); C olvida el cuadrado en \\(L\\); D sumó mal el exponente de \\(T\\)."
+    },
+    {
+      cat: "Homogeneidad dimensional",
+      q: "En la ecuación correcta \\(y = A t^2 + B t\\), donde \\(y\\) es distancia (\\(L\\)) y \\(t\\) tiempo (\\(T\\)), ¿cuál es \\([A]\\)?",
+      opts: ["\\(LT^{-1}\\)", "\\(L\\)", "\\(LT^{-2}\\)", "\\(LT^2\\)"],
+      ans: 2,
+      whyOk: "Por homogeneidad, \\([At^2] = [y] = L \\implies [A]T^2 = L \\implies [A] = LT^{-2}\\).",
+      whyBad: "A corresponde a \\([B]\\), no a \\([A]\\); B olvida dividir por \\(T^2\\); D no invierte el signo del exponente al despejar."
+    },
+    {
+      cat: "Homogeneidad / Propiedades",
+      q: "En la expresión de movimiento armónico \\(v = v_0 \\cos(\\omega t)\\), ¿qué dimensión tiene \\(\\omega\\)?",
+      opts: ["\\(1\\) (adimensional)", "\\(T\\)", "\\(LT^{-1}\\)", "\\(T^{-1}\\)"],
+      ans: 3,
+      whyOk: "El argumento de un coseno debe ser adimensional: \\([\\omega t] = 1 \\implies [\\omega] T = 1 \\implies [\\omega] = T^{-1}\\).",
+      whyBad: "A confunde la dimensión del argumento completo (\\(\\omega t\\)) con la de \\(\\omega\\); B no despeja \\(T\\); C es velocidad lineal."
+    },
+    {
+      cat: "Constante física",
+      q: "De la ley de Hooke \\(F = kx\\), donde \\(F\\) es fuerza y \\(x\\) elongación, ¿cuál es \\([k]\\)?",
+      opts: ["\\(MLT^{-2}\\)", "\\(MT^{-2}\\)", "\\(ML^2T^{-2}\\)", "\\(1\\) (adimensional)"],
+      ans: 1,
+      whyOk: "\\([k] = \\frac{[F]}{[x]} = \\frac{MLT^{-2}}{L} = MT^{-2}\\).",
+      whyBad: "A es fuerza sin dividir por \\(L\\); C multiplicó por \\(L\\) en vez de dividir; D supone erróneamente que toda constante es adimensional."
+    },
+    {
+      cat: "Constante física",
+      q: "En la ley de gravitación \\(F = G\\frac{m_1 m_2}{r^2}\\), la dimensión de \\(G\\) es:",
+      opts: ["\\(M^{-1}L^3T^{-2}\\)", "\\(ML^3T^{-2}\\)", "\\(M^{-2}L^2T^{-2}\\)", "\\(M^{-1}L^2T^{-2}\\)"],
+      ans: 0,
+      whyOk: "\\([G] = \\frac{[F][r]^2}{[m_1][m_2]} = \\frac{(MLT^{-2})(L^2)}{M^2} = M^{-1}L^3T^{-2}\\).",
+      whyBad: "B olvida dividir entre \\(M^2\\); C no simplifica una \\(M\\) del numerador ni eleva \\(r\\); D olvida elevar \\(r\\) al cuadrado."
+    },
+    {
+      cat: "Método de Rayleigh",
+      q: "Si la rapidez de caída desde altura \\(h\\) sigue \\(v = k g^a h^b\\) (con \\([k]=1\\)), ¿cuáles son \\(a\\) y \\(b\\)?",
+      opts: ["\\(a = 1, b = 1\\)", "\\(a = 1/2, b = 1/2\\)", "\\(a = 1/2, b = -1/2\\)", "\\(a = -1/2, b = 1/2\\)"],
+      ans: 1,
+      whyOk: "\\(LT^{-1} = (LT^{-2})^a L^b = L^{a+b}T^{-2a} \\implies -2a = -1 \\implies a=\\frac{1}{2}\\), y \\(a+b=1 \\implies b=\\frac{1}{2}\\).",
+      whyBad: "A daría \\(L^2T^{-2}\\); C y D producirían exponentes nulos o incorrectos para \\(L\\) o \\(T\\)."
+    },
+    {
+      cat: "Limitaciones",
+      q: "¿Qué NO puede determinar por sí solo el análisis dimensional?",
+      opts: [
+        "Si una suma de términos tiene error dimensional",
+        "La dimensión de una constante física como \\(G\\)",
+        "El valor numérico exacto de constantes adimensionales (como \\(\\frac{1}{2}\\) o \\(2\\pi\\))",
+        "Los exponentes de las variables en una ley potencial simple"
+      ],
+      ans: 2,
+      whyOk: "Las constantes adimensionales tienen dimensión \\(1\\), por lo que el análisis dimensional es ciego ante factores como \\(\\frac{1}{2}\\) o \\(2\\pi\\).",
+      whyBad: "Las opciones A, B y D son precisamente aplicaciones reales y exitosas del análisis dimensional."
+    }
+  ];
+
+  let qIndex = 0;
+  let qAnswers = new Array(quizQuestions.length).fill(null);
+
+  function renderQuiz() {
+    const pills = document.getElementById('quiz-pills');
+    const stage = document.getElementById('quiz-stage');
+    const scoreEl = document.getElementById('quiz-score');
+    if (!pills || !stage || !scoreEl) return;
+
+    const correctCount = qAnswers.filter((a, i) => a === quizQuestions[i].ans).length;
+    const answeredCount = qAnswers.filter(a => a !== null).length;
+    scoreEl.innerText = `${correctCount} / ${quizQuestions.length}`;
+
+    pills.innerHTML = quizQuestions.map((_, i) => {
+      let cls = 'q-pill';
+      if (i === qIndex) cls += ' current';
+      if (qAnswers[i] !== null) cls += (qAnswers[i] === quizQuestions[i].ans ? ' q-ok' : ' q-bad');
+      return `<button class="${cls}" onclick="jumpToQuiz(${i})">${i + 1}</button>`;
+    }).join('');
+
+    if (qIndex === -1) {
+      // Vista resumen final
+      const pct = Math.round((correctCount / quizQuestions.length) * 100);
+      const badge = pct >= 80 ? "🏆 ¡Dominio excelente!" : (pct >= 60 ? "📘 Buen avance, repasa los fallos" : "🧭 Sigue practicando los conceptos clave");
+      stage.innerHTML = `
+        <div style="text-align:center; padding:18px 10px; display:flex; flex-direction:column; align-items:center; gap:12px;">
+          <div style="font-size:2.4rem;">${pct >= 80 ? '🎓' : '📊'}</div>
+          <div style="font-size:1.45rem; font-weight:800; color:#fff;">Resultado Final: ${correctCount} de ${quizQuestions.length} (${pct}%)</div>
+          <div class="dim-badge dim-L" style="font-size:0.95rem; padding:6px 16px;">${badge}</div>
+          <p class="card-text" style="max-width:560px;">Puedes hacer clic en cualquier número arriba (1–10) para revisar sus explicaciones detalladas o repetir el cuestionario desde cero.</p>
+          <div class="step-controls">
+            <button class="btn-ui primary" onclick="resetQuiz()">↺ Repetir cuestionario</button>
+            <button class="btn-ui" onclick="jumpToQuiz(0)">🔍 Revisar pregunta 1</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const item = quizQuestions[qIndex];
+    const picked = qAnswers[qIndex];
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let fbHtml = '';
+    if (picked !== null) {
+      const isOk = picked === item.ans;
+      fbHtml = `
+        <div class="eq-box ${isOk ? 'ok' : 'err'}" style="text-align:left; font-size:0.88rem; line-height:1.45;">
+          <strong>${isOk ? '✅ ¡Correcto!' : '❌ Incorrecto.'}</strong> ${item.whyOk}<br>
+          <span style="color:#cbd5e1;"><strong>Por qué fallan las demás:</strong> ${item.whyBad}</span>
+        </div>
+      `;
+    }
+
+    stage.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="dim-badge dim-L">Pregunta ${qIndex + 1} de ${quizQuestions.length} · ${item.cat}</span>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Respondidas: ${answeredCount}/${quizQuestions.length}</span>
+        </div>
+        <div style="font-size:1.05rem; font-weight:700; color:#fff; line-height:1.4;">${item.q}</div>
+        <div class="quiz-options-grid">
+          ${item.opts.map((opt, idx) => {
+            let cls = 'quiz-opt';
+            if (picked !== null) {
+              if (idx === item.ans) cls += ' correct-pick';
+              else if (idx === picked) cls += ' wrong-pick';
+            }
+            return `
+              <button class="${cls}" ${picked !== null ? 'disabled' : ''} onclick="answerQuiz(${idx})">
+                <span class="opt-letter">${letters[idx]}</span>
+                <span>${opt}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${fbHtml}
+      </div>
+      <div class="step-controls" style="justify-content:space-between; margin-top:8px;">
+        <button class="btn-ui" ${qIndex === 0 ? 'disabled' : ''} onclick="jumpToQuiz(${qIndex - 1})">← Anterior pregunta</button>
+        <div class="step-controls">
+          ${answeredCount === quizQuestions.length ? '<button class="btn-ui primary" onclick="jumpToQuiz(-1)">📊 Ver puntuación final</button>' : ''}
+          <button class="btn-ui primary" onclick="jumpToQuiz(${qIndex < quizQuestions.length - 1 ? qIndex + 1 : -1})">
+            ${qIndex < quizQuestions.length - 1 ? 'Siguiente pregunta →' : 'Finalizar evaluación →'}
+          </button>
+        </div>
+      </div>
+    `;
+    renderMath(stage);
+  }
+
+  function answerQuiz(optIdx) {
+    if (qAnswers[qIndex] !== null) return;
+    qAnswers[qIndex] = optIdx;
+    renderQuiz();
+  }
+  function jumpToQuiz(idx) {
+    qIndex = idx;
+    renderQuiz();
+  }
+  function resetQuiz() {
+    qIndex = 0;
+    qAnswers = new Array(quizQuestions.length).fill(null);
+    renderQuiz();
+  }
+
+  // =========================================================================
+  // INICIALIZACIÓN
+  // =========================================================================
+  window.addEventListener('DOMContentLoaded', () => {
+    selectS2Scenario(0);
+    renderS5();
+    updateS6UI();
+    setS7Mode('ok');
+    selectS8Prop(0);
+    selectS9Const('G');
+    selectS10App(0, document.querySelector('#s10-cards .si-card'));
+    updatePendulumLength(1.0);
+    renderS13();
+    renderErrors();
+    renderQuiz();
+    updatePresentation();
+
+    setTimeout(() => renderMath(document.body), 250);
+    requestAnimationFrame(animatePendulums);
+  });
+</script>
+
+</body>
+</html>
